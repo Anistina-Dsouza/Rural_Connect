@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
+import type { ConfirmationResult } from "firebase/auth";
 import { ApiService } from "../services/api";
 import { setAuthToken, setDoctorSession } from "../services/auth";
+import { confirmFirebasePhoneOtp, sendFirebasePhoneOtp } from "../services/firebaseAuth";
 
 type UserRole = "PATIENT" | "DOCTOR";
 type Step = "role" | "phone" | "otp" | "profile";
@@ -47,9 +49,10 @@ const LANG_OPTIONS: { code: Lang; label: string; native: string }[] = [
   { code: "gu", label: "Gujarati", native: "ગુજરાતી" },
 ];
 
-const DEMO_CREDENTIALS: Record<UserRole, { phone: string; otp: string; extra?: string }> = {
+const DEFAULT_DOCTOR_REG_NUMBER = "NMC/MCI-2018-84729";
+const DEMO_CREDENTIALS: Record<UserRole, { phone: string; otp: string; registrationNumber?: string }> = {
   PATIENT: { phone: "9876543210", otp: "742910" },
-  DOCTOR: { phone: "9822334455", otp: "742910", extra: "NMC/MCI-2018-84729" },
+  DOCTOR: { phone: "9822334455", otp: "742910", registrationNumber: DEFAULT_DOCTOR_REG_NUMBER },
 };
 
 export default function SignIn() {
@@ -62,13 +65,14 @@ export default function SignIn() {
       ? savedLanguage
       : "hi";
   });
-  const [phone, setPhone] = useState("");
+  const [phone, setPhone] = useState(import.meta.env.DEV ? DEMO_CREDENTIALS.PATIENT.phone : "");
+  const [firebaseConfirmation, setFirebaseConfirmation] = useState<ConfirmationResult | null>(null);
+  const [demoOtpHint, setDemoOtpHint] = useState("");
   const [regNumber, setRegNumber] = useState("");
   const [otpDigits, setOtpDigits] = useState(["", "", "", "", "", ""]);
   const [timer, setTimer] = useState(30);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [demoOtpHint, setDemoOtpHint] = useState("");
   const [dpdpConsent, setDpdpConsent] = useState(true);
   const [selectedProfile, setSelectedProfile] = useState("self");
   const otpRefs = useRef<(HTMLInputElement | null)[]>([]);
@@ -91,12 +95,16 @@ export default function SignIn() {
     window.speechSynthesis.speak(u);
   };
 
+  const handleLanguageSelect = (language: Lang) => {
+    setLang(language);
+    localStorage.setItem("ruralcare_session_lang", language);
+    speak(LANG_OPTIONS.find((option) => option.code === language)?.native || language);
+  };
+
   const handleRoleSelect = (r: UserRole) => {
     setRole(r);
-    // Prefill demo credentials
-    const creds = DEMO_CREDENTIALS[r];
-    setPhone(creds.phone);
-    if (r === "DOCTOR" && creds.extra) setRegNumber(creds.extra);
+    if (import.meta.env.DEV) setPhone(DEMO_CREDENTIALS[r].phone);
+    if (r === "DOCTOR") setRegNumber(DEFAULT_DOCTOR_REG_NUMBER);
   };
 
   const handleProceedToPhone = () => {
@@ -113,21 +121,25 @@ export default function SignIn() {
       return;
     }
     setError("");
-    setLoading(true);
-    try {
-      const res = await ApiService.sendOtp(phone, lang);
-      const hint = res.autoReadOtp || DEMO_CREDENTIALS[role].otp;
-      setDemoOtpHint(hint);
-      setOtpDigits(hint.split("").slice(0, 6));
+    if (import.meta.env.DEV) {
+      const demoOtp = DEMO_CREDENTIALS[role].otp;
+      setDemoOtpHint(demoOtp);
+      setOtpDigits(demoOtp.split(""));
       setTimer(30);
       setStep("otp");
       speak("आपका OTP भेजा गया है।");
-    } catch {
-      const hint = DEMO_CREDENTIALS[role].otp;
-      setDemoOtpHint(hint);
-      setOtpDigits(hint.split("").slice(0, 6));
+      return;
+    }
+    setLoading(true);
+    try {
+      const confirmation = await sendFirebasePhoneOtp(phone, "firebase-recaptcha-signin");
+      setFirebaseConfirmation(confirmation);
+      setOtpDigits(["", "", "", "", "", ""]);
       setTimer(30);
       setStep("otp");
+      speak("आपका OTP भेजा गया है।");
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : "Could not send OTP. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -158,21 +170,23 @@ export default function SignIn() {
     setError("");
     setLoading(true);
     try {
-      const res = await ApiService.verifyOtp(phone, otp, "device_current", role === "PATIENT" || role === "DOCTOR" ? role : "PATIENT");
-      const token =
-        res.token ||
-        btoa(JSON.stringify({ alg: "HS256" })) +
-          "." +
-          btoa(JSON.stringify({ phone, role, exp: Date.now() + 86400000 })) +
-          ".demo";
-      setAuthToken(token);
-    } catch {
-      const token =
-        btoa(JSON.stringify({ alg: "HS256" })) +
-          "." +
-          btoa(JSON.stringify({ phone, role, exp: Date.now() + 86400000 })) +
-          ".demo";
-      setAuthToken(token);
+      let res;
+      if (import.meta.env.DEV) {
+        if (otp !== DEMO_CREDENTIALS[role].otp) throw new Error("The demo code is incorrect.");
+        res = await ApiService.createDemoSession(phone, otp, role, "device_current");
+      } else {
+        if (!firebaseConfirmation) throw new Error("Request a new verification code before continuing.");
+        const idToken = await confirmFirebasePhoneOtp(firebaseConfirmation, otp);
+        res = await ApiService.createFirebaseSession(idToken, role, "device_current");
+      }
+      if (!res.success || !res.token) {
+        throw new Error(res.message || "OTP verification failed.");
+      }
+      setAuthToken(res.token);
+    } catch (verificationError) {
+      setError(verificationError instanceof Error ? verificationError.message : "OTP verification failed. Please try again.");
+      setLoading(false);
+      return;
     }
 
     // Store session
@@ -186,7 +200,7 @@ export default function SignIn() {
     // For doctors: persist name & registration number for dashboard display
     if (role === "DOCTOR") {
       // Use the entered reg number; name will be fetched from /api/auth/me on doctor dashboard
-      const enteredReg = regNumber.trim() || "NMC/MCI-2018-84729";
+      const enteredReg = regNumber.trim() || DEFAULT_DOCTOR_REG_NUMBER;
       setDoctorSession("Dr. RuralCare Physician", enteredReg);
     }
 
@@ -199,6 +213,7 @@ export default function SignIn() {
   const handleResendOtp = async () => {
     setTimer(30);
     setOtpDigits(["", "", "", "", "", ""]);
+    setFirebaseConfirmation(null);
     await handleSendOtp();
   };
 
@@ -236,7 +251,7 @@ export default function SignIn() {
             {LANG_OPTIONS.map((l) => (
               <button
                 key={l.code}
-                onClick={() => { setLang(l.code); speak(l.native); }}
+                onClick={() => handleLanguageSelect(l.code)}
                 className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
                   lang === l.code
                     ? "bg-emerald-700 text-white shadow-sm"
@@ -355,6 +370,7 @@ export default function SignIn() {
               </div>
 
               <div className="p-6 sm:p-8">
+                <div id="firebase-recaptcha-signin"></div>
                 {/* ── STEP 1: Role Selection ───────────────────────── */}
                 {step === "role" && (
                   <div>
@@ -389,11 +405,8 @@ export default function SignIn() {
                       ))}
                     </div>
 
-                    {/* Demo credentials hint */}
-                    <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 mb-5 text-xs text-amber-800">
-                      <span className="font-bold">Demo Mode — {role} credentials pre-filled: </span>
-                      📱 {DEMO_CREDENTIALS[role].phone}
-                      {role === "DOCTOR" && ` • Reg: ${DEMO_CREDENTIALS[role].extra}`}
+                    <div className="bg-sky-50 border border-sky-200 rounded-xl p-3 mb-5 text-xs text-sky-800">
+                      Enter a mobile number you can access. The verification code will be sent by SMS.
                     </div>
 
                     {/* Language picker */}
@@ -405,7 +418,7 @@ export default function SignIn() {
                         {LANG_OPTIONS.map((l) => (
                           <button
                             key={l.code}
-                            onClick={() => { setLang(l.code); speak(l.native); }}
+                            onClick={() => handleLanguageSelect(l.code)}
                             className={`flex-1 py-2.5 rounded-xl text-sm font-semibold border-2 transition-all ${
                               lang === l.code
                                 ? `${rc.bg} text-white ${rc.border} shadow`
@@ -534,28 +547,20 @@ export default function SignIn() {
                 {step === "otp" && (
                   <div>
                     <div className="flex items-center gap-3 mb-6">
-                      <button onClick={() => setStep("phone")} className="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center text-slate-600 hover:bg-slate-200 transition-colors text-lg">
+                      <button onClick={() => { setFirebaseConfirmation(null); setStep("phone"); }} className="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center text-slate-600 hover:bg-slate-200 transition-colors text-lg">
                         ←
                       </button>
                       <div>
                         <h2 className="text-xl font-bold text-slate-800">OTP Verification</h2>
-                        <p className="text-sm text-slate-500">OTP sent to +91 {phone}</p>
+                        <p className="text-sm text-slate-500">
+                          {import.meta.env.DEV ? "Demo code for +91" : "OTP sent to +91"} {phone}
+                        </p>
                       </div>
                     </div>
 
-                    {/* Demo OTP hint */}
-                    {demoOtpHint && (
-                      <div className="mb-5 p-3 bg-amber-50 border border-amber-200 rounded-xl flex items-center justify-between gap-3">
-                        <div>
-                          <span className="text-xs font-bold text-amber-700 block">Demo OTP (auto-filled)</span>
-                          <span className="font-mono font-bold text-amber-900 tracking-[0.3em] text-lg">{demoOtpHint}</span>
-                        </div>
-                        <button
-                          onClick={speakOtp}
-                          className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-amber-600 text-white text-xs font-bold hover:bg-amber-700 transition-colors shadow"
-                        >
-                          🔊 सुनें
-                        </button>
+                    {import.meta.env.DEV && demoOtpHint && (
+                      <div className="mb-5 p-3 bg-amber-50 border border-amber-200 rounded-xl text-sm text-amber-800">
+                        Demo OTP: <span className="font-mono font-bold tracking-widest">{demoOtpHint}</span>
                       </div>
                     )}
 

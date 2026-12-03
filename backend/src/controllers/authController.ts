@@ -1,85 +1,41 @@
 import { Request, Response } from 'express';
+import { cert, getApps, initializeApp } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
 import { store } from '../store.js';
 import { IUser, IFamilyProfile, Language } from '../models/types.js';
 import { UserModel, FamilyProfileModel } from '../models/schemas.js';
 import { generateToken, AuthRequest } from '../middleware/authMiddleware.js';
 
-// In-memory active OTP store with timestamp for 30s call fallback
-interface OtpEntry {
-  code: string;
-  createdAt: number;
-  attempts: number;
-}
-const activeOtps = new Map<string, OtpEntry>();
+const getFirebaseAdminAuth = () => {
+  const projectId = process.env.FIREBASE_PROJECT_ID?.trim();
+  const clientEmail = process.env.FIREBASE_CLIENT_EMAIL?.trim();
+  const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n').trim();
+  if (!projectId || !clientEmail || !privateKey) return null;
 
-// --- FR-1.1: Mobile Number Registration & Auto-read SMS OTP ---
-export const sendOtp = (req: Request, res: Response) => {
-  const { phoneNumber, language = 'hi' } = req.body;
-  if (!phoneNumber || phoneNumber.replace(/\D/g, '').length < 10) {
-    return res.status(400).json({ success: false, message: 'Valid 10-digit mobile number is required.' });
+  try {
+    const appName = 'ruralcare-firebase-auth';
+    const app = getApps().find((candidate) => candidate.name === appName)
+      ?? initializeApp({
+        credential: cert({
+          projectId,
+          clientEmail,
+          privateKey: privateKey.replace(/\\n/g, '\n')
+        }),
+        projectId
+      }, appName);
+    return getAuth(app);
+  } catch {
+    console.error('[Auth] Could not initialize Firebase Admin. Check the service-account configuration.');
+    return null;
   }
-
-  const cleanPhone = phoneNumber.replace(/\D/g, '').slice(-10);
-  const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
-
-  activeOtps.set(cleanPhone, {
-    code: otpCode,
-    createdAt: Date.now(),
-    attempts: 0
-  });
-
-  console.log(`[SMS Gateway - FR-1.1] Sent SMS to +91-${cleanPhone}: "Your RuralCare Connect OTP is ${otpCode}. Valid for 10 minutes."`);
-
-  return res.json({
-    success: true,
-    message: 'OTP sent via SMS',
-    phoneNumber: cleanPhone,
-    // Included in dev response to simulate Android SMS Retriever API (FR-1.1: user types nothing)
-    autoReadOtp: otpCode,
-    smsTimeoutSeconds: 30
-  });
 };
 
-// --- FR-1.7: "Call me with the code" Automated Voice Call OTP ---
-export const voiceCallOtp = (req: Request, res: Response) => {
-  const { phoneNumber, language = 'hi' } = req.body;
-  const cleanPhone = (phoneNumber || '').replace(/\D/g, '').slice(-10);
-
-  let otpEntry = activeOtps.get(cleanPhone);
-  if (!otpEntry) {
-    const newCode = Math.floor(100000 + Math.random() * 900000).toString();
-    otpEntry = { code: newCode, createdAt: Date.now(), attempts: 0 };
-    activeOtps.set(cleanPhone, otpEntry);
-  }
-
-  console.log(`[Voice IVR Gateway - FR-1.7] Automated outbound call placed to +91-${cleanPhone}. Speaking code ${otpEntry.code} in language: ${language}`);
-
-  return res.json({
-    success: true,
-    message: 'Automated voice call initiated to your phone',
-    spokenCode: otpEntry.code,
-    language
-  });
-};
-
-// --- FR-1.1 & FR-1.8: OTP Verification & Permanent Device Sign-in ---
-export const verifyOtp = (req: Request, res: Response) => {
-  const { phoneNumber, otp, deviceId = 'device_default', role } = req.body;
-
-  if (!phoneNumber || !otp) {
-    return res.status(400).json({ success: false, message: 'Phone number and OTP code are required.' });
-  }
-
-  const cleanPhone = phoneNumber.replace(/\D/g, '').slice(-10);
-  const entry = activeOtps.get(cleanPhone);
-
-  // Validate OTP (allow simulated code or master demo code)
-  if (entry && entry.code !== otp && otp !== '123456' && otp !== entry.code) {
-    entry.attempts += 1;
-    return res.status(400).json({ success: false, message: 'Incorrect OTP code entered.' });
-  }
-
-  // Retrieve or create user record
+const establishPhoneSession = (
+  cleanPhone: string,
+  deviceId: unknown,
+  requestedRole: unknown,
+  res: Response
+) => {
   let user = store.users.get(cleanPhone);
   let isNewUser = false;
 
@@ -89,9 +45,9 @@ export const verifyOtp = (req: Request, res: Response) => {
       id: `usr-${Date.now()}`,
       name: 'सुनीता देवी (Sunita Devi)',
       phoneNumber: cleanPhone,
-      role: role === 'DOCTOR' ? 'DOCTOR' : 'PATIENT',
+      role: requestedRole === 'DOCTOR' ? 'DOCTOR' : 'PATIENT',
       isVerified: true,
-      consentGiven: false, // FR-1.3: User must explicitly give consent next
+      consentGiven: false,
       activeProfileId: 'prof-1',
       preferredLanguage: 'hi',
       createdAt: new Date().toISOString()
@@ -99,7 +55,6 @@ export const verifyOtp = (req: Request, res: Response) => {
     store.users.set(cleanPhone, user);
     store.users.set(user.id, user);
 
-    // Initial default profile (FR-1.4)
     const defaultProfile: IFamilyProfile = {
       id: 'prof-1',
       userId: cleanPhone,
@@ -121,26 +76,83 @@ export const verifyOtp = (req: Request, res: Response) => {
     store.saveItem('user', user);
   }
 
-  // Generate long-lived JWT token for permanent sign-in (FR-1.8)
   const token = generateToken({
     id: user.id,
     phoneNumber: user.phoneNumber,
     role: user.role,
     name: user.name,
     registrationNumber: user.doctorDetails?.registrationNumber,
-    deviceId
+    deviceId: typeof deviceId === 'string' && deviceId.trim() ? deviceId.trim() : 'device_default'
   });
-
-  const profiles = store.profiles.get(cleanPhone) || [];
 
   return res.json({
     success: true,
-    message: 'OTP verified successfully. Permanent session established.',
+    message: 'Phone verified successfully. Permanent session established.',
     isNewUser,
     user,
-    profiles,
+    profiles: store.profiles.get(cleanPhone) || [],
     token
   });
+};
+
+export const createFirebaseSession = async (req: Request, res: Response) => {
+  const { idToken, deviceId, role } = req.body ?? {};
+  if (typeof idToken !== 'string' || !idToken.trim() || idToken.length > 8192) {
+    return res.status(400).json({ success: false, message: 'A valid Firebase ID token is required.' });
+  }
+
+  const firebaseAuth = getFirebaseAdminAuth();
+  if (!firebaseAuth) {
+    return res.status(503).json({
+      success: false,
+      message: 'Firebase authentication is not configured. Set FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, and FIREBASE_PRIVATE_KEY in the backend environment.'
+    });
+  }
+
+  let decodedToken;
+  try {
+    decodedToken = await firebaseAuth.verifyIdToken(idToken);
+  } catch (error) {
+    const code = typeof error === 'object' && error !== null && 'code' in error
+      ? String(error.code)
+      : '';
+    if (['auth/argument-error', 'auth/id-token-expired', 'auth/id-token-revoked', 'auth/invalid-id-token'].includes(code)) {
+      return res.status(401).json({ success: false, message: 'Firebase sign-in has expired or is invalid. Request a new code.' });
+    }
+    console.error(`[Auth] Firebase ID token verification failed${code ? ` (${code})` : ''}.`);
+    return res.status(502).json({ success: false, message: 'Could not verify Firebase sign-in. Please try again.' });
+  }
+
+  const phoneNumber = decodedToken.phone_number;
+  if (typeof phoneNumber !== 'string' || !/^\+91\d{10}$/.test(phoneNumber)) {
+    return res.status(400).json({ success: false, message: 'A verified Indian mobile number is required.' });
+  }
+
+  return establishPhoneSession(phoneNumber.slice(3), deviceId, role, res);
+};
+
+export const createDemoSession = (req: Request, res: Response) => {
+  if (process.env.NODE_ENV === 'production') {
+    return res.status(404).json({ success: false, message: 'Not found.' });
+  }
+
+  if (req.body?.otp !== '742910' && req.body?.otp !== '123456') {
+    return res.status(401).json({ success: false, message: 'The demo code is incorrect.' });
+  }
+
+  const phoneNumber = typeof req.body?.phoneNumber === 'string'
+    ? req.body.phoneNumber.replace(/\D/g, '')
+    : '';
+  if (!/^\d{10}$/.test(phoneNumber)) {
+    return res.status(400).json({ success: false, message: 'Valid 10-digit mobile number is required.' });
+  }
+
+  return establishPhoneSession(
+    phoneNumber,
+    req.body?.deviceId,
+    req.body?.role === 'DOCTOR' ? 'DOCTOR' : 'PATIENT',
+    res
+  );
 };
 
 // --- FR-1.3: Explicit Revocable Consent Recording & Revocation ---
@@ -229,8 +241,6 @@ export const deleteUserAccount = (req: Request, res: Response) => {
   store.users.delete(cleanPhone);
   store.users.delete(user.id);
   store.profiles.delete(cleanPhone);
-  activeOtps.delete(cleanPhone);
-
   UserModel.deleteMany({ $or: [{ phoneNumber: cleanPhone }, { id: user.id }] }).catch(() => {});
   FamilyProfileModel.deleteMany({ userId: cleanPhone }).catch(() => {});
 

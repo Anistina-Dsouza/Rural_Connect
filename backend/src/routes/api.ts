@@ -1,8 +1,7 @@
 import { Router } from 'express';
-import { 
-  sendOtp, 
-  voiceCallOtp, 
-  verifyOtp, 
+import {
+  createFirebaseSession,
+  createDemoSession,
   updateConsent, 
   exportUserData, 
   deleteUserAccount, 
@@ -63,14 +62,11 @@ const router = Router();
 // SECTION 7.1: ACCOUNT AND CONSENT (FR-1.1 to FR-1.9)
 // ========================================================
 
-// FR-1.1: Mobile number registration and SMS OTP dispatch
-router.post('/auth/send-otp', sendOtp);
+// Firebase Phone Auth ID token exchange for the application session
+router.post('/auth/firebase-session', createFirebaseSession);
 
-// FR-1.1 & FR-1.8: Verify OTP, establish permanent device session
-router.post('/auth/verify-otp', verifyOtp);
-
-// FR-1.7: Automated voice call OTP ("Call me with the code")
-router.post('/auth/voice-otp', voiceCallOtp);
+// Local demo login; disabled in production
+router.post('/auth/demo-session', createDemoSession);
 
 // FR-1.3: Explicit, revocable consent for teleconsultation & data processing
 router.post('/auth/consent', updateConsent);

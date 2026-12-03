@@ -28,7 +28,7 @@ RuralConnect/
 │       ├── models/
 │       │   └── types.ts      # Clinical & User data schemas
 │       ├── controllers/
-│       │   ├── authController.ts         # OTP generation, SMS auto-read, DPDP consent
+│       │   ├── authController.ts         # Firebase ID token verification and DPDP consent
 │       │   ├── profileController.ts      # Multi-profile household dependent management
 │       │   ├── triageController.ts       # AI clinical triage, red-flag escalation, interim advice
 │       │   ├── consultationController.ts # Waiting room queue, in-call chat, WebRTC handover
@@ -44,10 +44,11 @@ RuralConnect/
     ├── tailwind.config.js
     └── src/
         ├── services/
-        │   └── api.ts        # Unified API Client connecting to backend
+        │   ├── api.ts        # Unified API Client connecting to backend
+        │   └── firebaseAuth.ts # Firebase Phone Auth and reCAPTCHA helpers
         ├── components/
         │   ├── Header.tsx                # Language switcher, 2G low-data toggle, emergency dialer
-        │   ├── OnboardingModal.tsx       # Phone sign-in, auto-read SMS simulation, spoken OTP
+        │           ├── OnboardingModal.tsx       # Phone sign-in, SMS OTP entry, spoken OTP
         │   ├── ProfilePicker.tsx         # Household profile switcher (Sunita, Ramesh, Child)
         │   ├── SymptomChat.tsx           # Voice & text AI triage assistant
         │   ├── EmergencyScreen.tsx       # 108/112 dialer & nearby health center locator
@@ -73,8 +74,8 @@ RuralConnect/
 
 | Category | Method | Endpoint | Description |
 |----------|--------|----------|-------------|
-| **Auth** | `POST` | `/api/auth/send-otp` | Sends SMS OTP with auto-read simulation |
-| **Auth** | `POST` | `/api/auth/verify-otp` | Verifies OTP and returns user session |
+| **Auth** | `POST` | `/api/auth/firebase-session` | Verifies a Firebase ID token and returns the application session |
+| **Auth** | `POST` | `/api/auth/demo-session` | Development-only static OTP session; disabled in production |
 | **Auth** | `POST` | `/api/auth/consent` | Stores explicit DPDP Act 2023 consent |
 | **Profiles** | `GET` | `/api/profiles` | Fetches all dependent profiles for account |
 | **Profiles** | `POST` | `/api/profiles/add` | Adds new family member (Child, Elder, etc.) |
@@ -161,6 +162,31 @@ GEMINI_MODEL=gemini-2.5-flash
 ```
 
 Keep the key on the backend; do not add it to frontend environment variables or commit it. Without a configured key, symptom chat uses the deterministic rule-based fallback.
+
+### Phone OTP Verification
+
+Sign-in, signup, and onboarding use Firebase Phone Authentication. In Firebase Console, create a project, register a Web app, enable **Authentication → Phone**, and add the app's local/deployed domains to the authorized domains list. Firebase phone SMS may be billable; for development, configure Firebase test phone numbers to verify the flow without delivering SMS.
+
+The Vite development app also provides a local static demo flow, so Firebase configuration is not needed for local UI testing. Sign In uses `742910`; Sign Up and onboarding use `123456`. The backend demo-session endpoint is disabled when `NODE_ENV=production`. Production builds continue to use Firebase and never accept these demo codes.
+
+Set the Web app config in `frontend/.env.local`:
+
+```env
+VITE_FIREBASE_API_KEY=your_web_api_key
+VITE_FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
+VITE_FIREBASE_PROJECT_ID=your_project_id
+VITE_FIREBASE_APP_ID=your_web_app_id
+```
+
+For the backend, create a service-account key in Firebase Console → Project settings → Service accounts. Keep the downloaded JSON private and copy its `project_id`, `client_email`, and `private_key` values into `backend/.env`:
+
+```env
+FIREBASE_PROJECT_ID=your_project_id
+FIREBASE_CLIENT_EMAIL=your_service_account_email
+FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"
+```
+
+The backend verifies Firebase ID tokens before issuing its application JWT. Never expose or commit the service-account private key. Restart both frontend and backend after changing environment variables. The Firebase web API key is public configuration; the service-account private key is secret.
 
 ---
 

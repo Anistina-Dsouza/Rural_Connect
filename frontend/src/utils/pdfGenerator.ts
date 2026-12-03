@@ -60,7 +60,9 @@ export async function generatePrescriptionPdf(
       <td><strong>${escapeHtml(medicine.name)}</strong><span class="sub">${escapeHtml(medicine.dosage)}</span></td>
       <td>${escapeHtml(getLocalizedMedicineFrequency(medicine.frequency, language))}<span class="sub">${escapeHtml(getLocalizedMedicineTiming(medicine.timing, language))}</span></td>
       <td>${medicine.durationDays} ${escapeHtml(t.daysUnit)}</td>
-      <td>${escapeHtml(instruction)}</td>
+      <td>${escapeHtml(instruction)}${language !== 'en' && instruction === medicine.instructionEn
+        ? `<span class="sub translation-warning">${escapeHtml(t.translationUnavailable)}</span>`
+        : ''}</td>
     </tr>`;
   }).join('');
 
@@ -145,6 +147,7 @@ export async function generatePrescriptionPdf(
         th:nth-child(5), td:nth-child(5) { width: 39%; }
         .number { color: #64748b; font-weight: 700; }
         .sub { display: block; margin-top: 3px; color: #64748b; font-size: 9px; }
+        .translation-warning { color: #92400e; font-weight: 600; }
         .follow-up { margin-top: 8px !important; color: #78350f; font-weight: 700; }
         .verification {
           display: flex;
@@ -191,7 +194,13 @@ export async function generatePrescriptionPdf(
       <section class="diagnosis">
         <h2>${escapeHtml(t.clinicalDiagnosisFindings)}</h2>
         <p><strong>${escapeHtml(diagnosis)}</strong></p>
+        ${language !== 'en' && !content?.diagnosis
+          ? `<p class="translation-warning">${escapeHtml(t.translationUnavailable)}</p>`
+          : ''}
         <p>${escapeHtml(t.symptomsLabel)} ${escapeHtml(symptoms.join(', '))}</p>
+        ${language !== 'en' && !content?.symptoms?.length
+          ? `<p class="translation-warning">${escapeHtml(t.translationUnavailable)}</p>`
+          : ''}
       </section>
       <h2 class="section-title">${escapeHtml(t.scheduleHeading)}</h2>
       <table>
@@ -207,6 +216,9 @@ export async function generatePrescriptionPdf(
       <section class="advice">
         <h2>${escapeHtml(t.generalAdviceHeading)}</h2>
         <p>${escapeHtml(advice)}</p>
+        ${language !== 'en' && !content?.generalAdvice
+          ? `<p class="translation-warning">${escapeHtml(t.translationUnavailable)}</p>`
+          : ''}
         ${prescription.followUpDays
           ? `<p class="follow-up">${escapeHtml(t.followUpPrefix)} ${prescription.followUpDays} ${escapeHtml(t.followUpSuffix)}</p>`
           : ''}
@@ -235,7 +247,7 @@ export async function generatePrescriptionPdf(
       throw new Error('Prescription PDF content could not be prepared.');
     }
 
-    const renderedPage = await html2canvas(prescriptionElement, {
+    const renderedCanvas = await html2canvas(prescriptionElement, {
       backgroundColor: '#ffffff',
       scale: 2,
       useCORS: false,
@@ -247,54 +259,110 @@ export async function generatePrescriptionPdf(
     const pageHeight = doc.internal.pageSize.getHeight();
     const printableWidth = pageWidth - margin * 2;
     const printableHeight = pageHeight - margin * 2;
+    const articleTop = prescriptionElement.getBoundingClientRect().top;
+    const renderScale = renderedCanvas.width / prescriptionElement.getBoundingClientRect().width;
+    const verificationSection = prescriptionElement.querySelector('.verification');
+    if (!(verificationSection instanceof HTMLElement)) {
+      throw new Error('Prescription verification section could not be prepared.');
+    }
+
+    const contentHeight = Math.min(
+      renderedCanvas.height,
+      Math.ceil((verificationSection.getBoundingClientRect().bottom - articleTop) * renderScale)
+    );
+    const renderedPage = document.createElement('canvas');
+    renderedPage.width = renderedCanvas.width;
+    renderedPage.height = contentHeight;
+    const pageContext = renderedPage.getContext('2d');
+    if (!pageContext) {
+      throw new Error('Prescription PDF page could not be rendered.');
+    }
+    pageContext.drawImage(
+      renderedCanvas,
+      0,
+      0,
+      renderedCanvas.width,
+      contentHeight,
+      0,
+      0,
+      renderedCanvas.width,
+      contentHeight
+    );
+
     const pixelsPerUnit = renderedPage.width / printableWidth;
     const pageSliceHeight = Math.floor(printableHeight * pixelsPerUnit);
-    const articleTop = prescriptionElement.getBoundingClientRect().top;
-    const breakpoints = Array.from(prescriptionElement.querySelectorAll(
+    const elementBreakpoints = Array.from(prescriptionElement.querySelectorAll(
       'header, .meta, .diagnosis, .section-title, tbody tr, .advice, .verification'
     ))
-      .map((element) => Math.round((element.getBoundingClientRect().bottom - articleTop) * 2))
+      .map((element) => (element.getBoundingClientRect().bottom - articleTop) * renderScale);
+    const adviceLineBreakpoints = Array.from(prescriptionElement.querySelectorAll('.advice p'))
+      .flatMap((paragraph) => {
+        const range = document.createRange();
+        range.selectNodeContents(paragraph);
+        return Array.from(range.getClientRects())
+          .map((rect) => (rect.bottom - articleTop) * renderScale);
+      });
+    const breakpoints = [...elementBreakpoints, ...adviceLineBreakpoints]
+      .map(Math.round)
       .filter((point) => point > 0 && point < renderedPage.height)
       .sort((left, right) => left - right);
 
-    let verticalOffset = 0;
-    while (verticalOffset < renderedPage.height) {
-      const maxPageEnd = Math.min(verticalOffset + pageSliceHeight, renderedPage.height);
-      const safePageEnd = breakpoints
-        .filter((point) => point > verticalOffset + 100 && point <= maxPageEnd)
-        .pop();
-      const sliceEnd = safePageEnd || maxPageEnd;
-      const sliceHeight = sliceEnd - verticalOffset;
-      const pageCanvas = document.createElement('canvas');
-      pageCanvas.width = renderedPage.width;
-      pageCanvas.height = sliceHeight;
-      const context = pageCanvas.getContext('2d');
-      if (!context) {
-        throw new Error('Prescription PDF page could not be rendered.');
-      }
-      context.drawImage(
-        renderedPage,
-        0,
-        verticalOffset,
-        renderedPage.width,
-        sliceHeight,
-        0,
-        0,
-        renderedPage.width,
-        sliceHeight
-      );
-
-      if (verticalOffset > 0) doc.addPage();
-      const imageHeight = sliceHeight / pixelsPerUnit;
+    if (renderedPage.height <= pageSliceHeight * 1.05) {
+      const fitScale = Math.min(1, pageSliceHeight / renderedPage.height);
+      const imageWidth = printableWidth * fitScale;
+      const imageHeight = renderedPage.height / pixelsPerUnit * fitScale;
       doc.addImage(
-        pageCanvas.toDataURL('image/png'),
-        'PNG',
+        renderedPage.toDataURL('image/jpeg', 0.92),
+        'JPEG',
+        margin + (printableWidth - imageWidth) / 2,
         margin,
-        margin,
-        printableWidth,
+        imageWidth,
         imageHeight
       );
-      verticalOffset = sliceEnd;
+    } else {
+      let verticalOffset = 0;
+      while (verticalOffset < renderedPage.height) {
+        const maxPageEnd = Math.min(verticalOffset + pageSliceHeight, renderedPage.height);
+        const safePageEnd = breakpoints
+          .filter((point) =>
+            point > verticalOffset + pageSliceHeight * 0.8
+            && point <= maxPageEnd
+            && renderedPage.height - point > 100
+          )
+          .pop();
+        const sliceEnd = safePageEnd || maxPageEnd;
+        const sliceHeight = sliceEnd - verticalOffset;
+        const pageCanvas = document.createElement('canvas');
+        pageCanvas.width = renderedPage.width;
+        pageCanvas.height = sliceHeight;
+        const context = pageCanvas.getContext('2d');
+        if (!context) {
+          throw new Error('Prescription PDF page could not be rendered.');
+        }
+        context.drawImage(
+          renderedPage,
+          0,
+          verticalOffset,
+          renderedPage.width,
+          sliceHeight,
+          0,
+          0,
+          renderedPage.width,
+          sliceHeight
+        );
+
+        if (verticalOffset > 0) doc.addPage();
+        const imageHeight = sliceHeight / pixelsPerUnit;
+        doc.addImage(
+          pageCanvas.toDataURL('image/jpeg', 0.92),
+          'JPEG',
+          margin,
+          margin,
+          printableWidth,
+          imageHeight
+        );
+        verticalOffset = sliceEnd;
+      }
     }
 
     doc.save(getSafeFileName(prescription.patientName, prescription.id));

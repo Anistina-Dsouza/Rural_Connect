@@ -40,44 +40,20 @@ export const ApiService = {
   // SECTION 7.1: ACCOUNT AND CONSENT (FR-1.1 to FR-1.9)
   // ========================================================
 
-  // FR-1.1: Mobile Number Registration & SMS OTP
-  async sendOtp(phoneNumber: string, language: Language = 'hi'): Promise<{ success: boolean; autoReadOtp?: string; message: string; smsTimeoutSeconds?: number }> {
-    return apiRequest('/auth/send-otp', {
+  // Firebase verifies the phone OTP; the backend exchanges the ID token for its application session.
+  async createFirebaseSession(idToken: string, role: 'PATIENT' | 'DOCTOR', deviceId: string = 'device_current'): Promise<{ success: boolean; token?: string; message?: string }> {
+    return apiRequest('/auth/firebase-session', {
       method: 'POST',
-      body: JSON.stringify({ phoneNumber, language }),
-    }, {
-      success: true,
-      autoReadOtp: Math.floor(100000 + Math.random() * 900000).toString(),
-      message: 'Demo fallback OTP',
-      smsTimeoutSeconds: 30
+      body: JSON.stringify({ idToken, role, deviceId }),
     });
   },
 
-  // FR-1.1 & FR-1.8: Verify OTP & Establish Permanent Device Session
-  async verifyOtp(phoneNumber: string, otp: string, deviceId: string = 'device_current', role?: 'PATIENT' | 'DOCTOR'): Promise<{ success: boolean; token?: string; message?: string }> {
-    return apiRequest('/auth/verify-otp', {
+  async createDemoSession(phoneNumber: string, otp: string, role: 'PATIENT' | 'DOCTOR', deviceId: string = 'device_current'): Promise<{ success: boolean; token?: string; message?: string }> {
+    return apiRequest('/auth/demo-session', {
       method: 'POST',
-      body: JSON.stringify({ phoneNumber, otp, deviceId, role }),
-    }, {
-      success: true,
-      token: '',
-      message: 'Demo fallback verify'
+      body: JSON.stringify({ phoneNumber, otp, role, deviceId }),
     });
   },
-
-
-  // FR-1.7: "Call me with the code" Automated Voice Call OTP
-  async voiceCallOtp(phoneNumber: string, language: Language = 'hi'): Promise<{ success: boolean; spokenCode: string; message: string }> {
-    return apiRequest('/auth/voice-otp', {
-      method: 'POST',
-      body: JSON.stringify({ phoneNumber, language }),
-    }, {
-      success: true,
-      spokenCode: '849201',
-      message: 'Demo voice call OTP initiated'
-    });
-  },
-
   // FR-1.3: Explicit, Revocable Telemedicine & DPDP Consent
   async recordConsent(phoneNumber: string, consentGiven: boolean, language: Language = 'hi') {
     return apiRequest('/auth/consent', {

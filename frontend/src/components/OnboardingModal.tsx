@@ -1,22 +1,22 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
+import type { ConfirmationResult } from 'firebase/auth';
 import { Language, UserSession, FamilyProfile } from '../types';
 import { translations } from '../data/translations';
 import { speakText } from '../utils/speech';
 import { ApiService } from '../services/api';
-import { 
-  Phone, 
+import { setAuthToken } from '../services/auth';
+import { confirmFirebasePhoneOtp, sendFirebasePhoneOtp } from '../services/firebaseAuth';
+import {
+  Phone,
   ShieldCheck, 
   Volume2, 
   CheckCircle2, 
-  MessageSquare, 
-  PhoneIncoming, 
   Lock,
   Globe,
-  ArrowRight,
-  Sparkles,
-  RotateCcw,
-  Clock
+  ArrowRight
 } from 'lucide-react';
+
+const DEMO_ONBOARDING_OTP = '123456';
 
 interface OnboardingModalProps {
   currentLanguage: Language;
@@ -33,37 +33,16 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
 }) => {
   const t = translations[currentLanguage];
 
-  // Steps: LANGUAGE (FR-1.2) -> PHONE (FR-1.1) -> OTP (FR-1.1, FR-1.6, FR-1.7) -> CONSENT (FR-1.3)
+  // Steps: LANGUAGE (FR-1.2) -> PHONE (FR-1.1) -> OTP (FR-1.1, FR-1.6) -> CONSENT (FR-1.3)
   const [step, setStep] = useState<'LANGUAGE' | 'PHONE' | 'OTP' | 'CONSENT'>('LANGUAGE');
-  const [phoneNumber, setPhoneNumber] = useState('9876543210');
+  const [phoneNumber, setPhoneNumber] = useState('');
   const [otp, setOtp] = useState('');
-  const [generatedOtp, setGeneratedOtp] = useState('');
-  const [isAutoReading, setIsAutoReading] = useState(false);
-  
-  // 30-Second Countdown for Automatic Call Option (FR-1.7)
-  const [countdownSeconds, setCountdownSeconds] = useState(30);
-  const [showCallOption, setShowCallOption] = useState(false);
-  const [callActive, setCallActive] = useState(false);
+  const [firebaseConfirmation, setFirebaseConfirmation] = useState<ConfirmationResult | null>(null);
+  const [error, setError] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
   
   // Consent Checkbox (FR-1.3)
   const [consentChecked, setConsentChecked] = useState(true);
-
-  // FR-1.7: 30-second countdown timer for automated call fallback
-  useEffect(() => {
-    let interval: NodeJS.Timeout;
-    if (step === 'OTP' && countdownSeconds > 0) {
-      interval = setInterval(() => {
-        setCountdownSeconds((prev) => {
-          if (prev <= 1) {
-            setShowCallOption(true); // Automatically appears if SMS not arrived within 30 seconds (FR-1.7)
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
-    }
-    return () => clearInterval(interval);
-  }, [step, countdownSeconds]);
 
   if (!isOpen) return null;
 
@@ -78,39 +57,33 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
     speakText(audioPrompt, lang);
   };
 
-  // FR-1.1: Mobile Number Registration and Auto-read SMS
+  // Use a local demo code during development; production uses Firebase Phone Auth.
   const handleSendOtp = async () => {
-    if (phoneNumber.length < 10) return;
-
+    if (!/^\d{10}$/.test(phoneNumber)) return;
+    setError('');
+    if (import.meta.env.DEV) {
+      setFirebaseConfirmation(null);
+      setOtp(DEMO_ONBOARDING_OTP);
+      setStep('OTP');
+      return;
+    }
+    setIsLoading(true);
     try {
-      const res = await ApiService.sendOtp(phoneNumber, currentLanguage);
-      const code = res.autoReadOtp || Math.floor(100000 + Math.random() * 900000).toString();
-      setGeneratedOtp(code);
+      const confirmation = await sendFirebasePhoneOtp(phoneNumber, 'firebase-recaptcha-onboarding');
+      setFirebaseConfirmation(confirmation);
+      setOtp('');
       setStep('OTP');
-      setIsAutoReading(true);
-      setCountdownSeconds(30);
-
-      // FR-1.1: The app reads the OTP automatically from the incoming SMS, so the user types nothing.
-      setTimeout(() => {
-        setOtp(code);
-        setIsAutoReading(false);
-      }, 2500);
-    } catch (err) {
-      const fallbackCode = Math.floor(100000 + Math.random() * 900000).toString();
-      setGeneratedOtp(fallbackCode);
-      setStep('OTP');
-      setIsAutoReading(true);
-      setCountdownSeconds(30);
-      setTimeout(() => {
-        setOtp(fallbackCode);
-        setIsAutoReading(false);
-      }, 2000);
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : 'Could not send OTP. Please try again.');
+    } finally {
+      setIsLoading(false);
     }
   };
 
   // FR-1.6: The user can tap a speaker button to hear the OTP read aloud in their language
   const handleReadOtpAloud = () => {
-    const spacedDigits = (generatedOtp || '123456').split('').join(' . ');
+    if (otp.length !== 6) return;
+    const spacedDigits = otp.split('').join(' . ');
     const textToSpeak = currentLanguage === 'hi' 
       ? `आपका ओटीपी कोड है: ${spacedDigits}` 
       : currentLanguage === 'gu'
@@ -119,48 +92,45 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
     speakText(textToSpeak, currentLanguage);
   };
 
-  // FR-1.7: "Call me with the code". An automated call speaks the OTP in their language.
-  const handleTriggerVoiceCallOtp = async () => {
-    setCallActive(true);
-    try {
-      const res = await ApiService.voiceCallOtp(phoneNumber, currentLanguage);
-      const codeToSpeak = res.spokenCode || generatedOtp;
-      
-      const spokenMessage = currentLanguage === 'hi'
-        ? `नमस्ते। रूरलकेयर कनेक्ट की ओर से आपका गुप्त कोड है: ${codeToSpeak.split('').join(' ')}`
-        : currentLanguage === 'gu'
-        ? `નમસ્તે. રૂરલકેર કનેક્ટ તરફથી તમારો કોડ છે: ${codeToSpeak.split('').join(' ')}`
-        : `Hello. Your RuralCare Connect verification code is: ${codeToSpeak.split('').join(' ')}`;
-      speakText(spokenMessage, currentLanguage);
-
-      setTimeout(() => {
-        setCallActive(false);
-        setOtp(codeToSpeak);
-      }, 3500);
-    } catch (err) {
-      setCallActive(false);
-      setOtp(generatedOtp);
-    }
-  };
-
   // FR-1.1 & FR-1.8: Verify OTP
   const handleVerifyOtp = async () => {
     if (otp.length === 6) {
+      setError('');
+      setIsLoading(true);
       try {
-        await ApiService.verifyOtp(phoneNumber, otp);
-      } catch (e) {
-        console.warn('Verify API note:', e);
+        let res;
+        if (import.meta.env.DEV) {
+          if (otp !== DEMO_ONBOARDING_OTP) throw new Error('The demo code is incorrect.');
+          res = await ApiService.createDemoSession(phoneNumber, otp, 'PATIENT');
+        } else {
+          if (!firebaseConfirmation) throw new Error('Request a new verification code before continuing.');
+          const idToken = await confirmFirebasePhoneOtp(firebaseConfirmation, otp);
+          res = await ApiService.createFirebaseSession(idToken, 'PATIENT');
+        }
+        if (!res.success || !res.token) {
+          throw new Error(res.message || 'OTP verification failed.');
+        }
+        setAuthToken(res.token);
+        setStep('CONSENT');
+      } catch (verificationError) {
+        setError(verificationError instanceof Error ? verificationError.message : 'OTP verification failed. Please try again.');
+      } finally {
+        setIsLoading(false);
       }
-      setStep('CONSENT');
     }
   };
 
   // FR-1.3: Explicit, revocable consent for teleconsultation and data processing in user's language
   const handleFinalConsent = async () => {
+    setError('');
+    setIsLoading(true);
     try {
-      await ApiService.recordConsent(phoneNumber, consentChecked, currentLanguage);
-    } catch (e) {
-      console.warn('Consent API note:', e);
+      const res = await ApiService.recordConsent(phoneNumber, consentChecked, currentLanguage);
+      if (!res.success) throw new Error(res.message || 'Could not save your consent.');
+    } catch (consentError) {
+      setError(consentError instanceof Error ? consentError.message : 'Could not save your consent. Please try again.');
+      setIsLoading(false);
+      return;
     }
 
     // Default household dependent profiles (FR-1.4: Single account holds multiple dependent profiles)
@@ -213,11 +183,13 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
       profiles: initialProfiles,
       preferredLanguage: currentLanguage
     });
+    setIsLoading(false);
   };
 
   return (
     <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
       <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+        <div id="firebase-recaptcha-onboarding"></div>
         
         {/* STEP 1: FR-1.2 - Users select app language at first launch and can change it anytime */}
         {step === 'LANGUAGE' && (
@@ -337,24 +309,26 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               </p>
             </div>
 
+            {error && <p role="alert" className="mb-3 text-xs text-red-700">{error}</p>}
+
             <button
               onClick={handleSendOtp}
-              disabled={phoneNumber.length < 10}
+              disabled={phoneNumber.length !== 10 || isLoading}
               className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl shadow-md transition disabled:opacity-50 text-xs flex items-center justify-center gap-2"
             >
-              <span>{t.getOtp}</span>
+              <span>{isLoading ? 'Sending...' : t.getOtp}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
         )}
 
-        {/* STEP 3: FR-1.1, FR-1.6, FR-1.7 - OTP Verification, Spoken Audio & 30s Voice Call */}
+        {/* STEP 3: FR-1.1 & FR-1.6 - OTP Verification and Spoken Audio */}
         {step === 'OTP' && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded border border-emerald-200">
-                  FR-1.1 • FR-1.6 • FR-1.7
+                  FR-1.1 • FR-1.6
                 </span>
                 <h2 className="text-base font-bold text-slate-900 mt-0.5">{t.otpPlaceholder}</h2>
                 <p className="text-xs text-slate-500">{t.otpSentTo} +91 {phoneNumber}</p>
@@ -364,7 +338,8 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               <button
                 type="button"
                 onClick={handleReadOtpAloud}
-                className="flex items-center gap-1.5 text-xs text-emerald-800 bg-emerald-50 hover:bg-emerald-100 font-bold px-3 py-2 rounded-xl border border-emerald-200 transition"
+                disabled={otp.length !== 6}
+                className="flex items-center gap-1.5 text-xs text-emerald-800 bg-emerald-50 hover:bg-emerald-100 font-bold px-3 py-2 rounded-xl border border-emerald-200 transition disabled:opacity-50"
                 title="Hear code read aloud (FR-1.6)"
               >
                 <Volume2 className="w-4 h-4 text-emerald-600" />
@@ -372,17 +347,19 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               </button>
             </div>
 
-            {/* FR-1.1: Automatic SMS detection indicator ("so the user types nothing") */}
-            {isAutoReading ? (
-              <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs px-3.5 py-2.5 rounded-xl flex items-center gap-2.5 animate-pulse">
-                <MessageSquare className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-                <div className="text-[11px] leading-tight">
-                  <span className="font-bold">Auto-reading SMS (FR-1.1):</span> The app is detecting the incoming OTP automatically.
-                </div>
-              </div>
-            ) : (
-              <div className="bg-slate-100 text-slate-600 text-[11px] px-3 py-1.5 rounded-lg text-center font-medium">
-                SMS OTP received and automatically filled.
+            <div className="bg-slate-100 text-slate-600 text-[11px] px-3 py-1.5 rounded-lg text-center font-medium">
+              {import.meta.env.DEV
+                ? 'Enter the local demo code.'
+                : currentLanguage === 'hi'
+                ? 'SMS में आया 6 अंकों का कोड दर्ज करें।'
+                : currentLanguage === 'gu'
+                ? 'SMSમાં આવેલો 6 અંકનો કોડ દાખલ કરો.'
+                : 'Enter the 6-digit code sent to your phone by SMS.'}
+            </div>
+
+            {import.meta.env.DEV && (
+              <div className="bg-amber-50 border border-amber-200 text-amber-800 text-xs px-3 py-2 rounded-lg text-center">
+                Local demo OTP: <strong className="font-mono tracking-widest">{DEMO_ONBOARDING_OTP}</strong>
               </div>
             )}
 
@@ -395,40 +372,19 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                 placeholder="1 2 3 4 5 6"
                 className="w-full text-center tracking-[0.5em] text-2xl font-bold py-3 border-2 border-emerald-500 rounded-2xl bg-slate-50 focus:outline-none"
               />
-              <p className="text-[11px] text-slate-500 text-center mt-1">
-                Verified SMS Code: <span className="font-mono font-bold text-slate-800">{generatedOtp || otp}</span>
-              </p>
             </div>
+
+            {error && <p role="alert" className="text-xs text-red-700">{error}</p>}
 
             <button
               onClick={handleVerifyOtp}
-              disabled={otp.length !== 6}
+              disabled={otp.length !== 6 || isLoading}
               className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl shadow-md transition disabled:opacity-50 text-xs flex items-center justify-center gap-2"
             >
               <CheckCircle2 className="w-4 h-4" />
-              <span>{t.verifyOtp}</span>
+              <span>{isLoading ? 'Verifying...' : t.verifyOtp}</span>
             </button>
 
-            {/* FR-1.7: "Call me with the code". Appears automatically if SMS has not arrived within 30 seconds */}
-            <div className="pt-2 border-t border-slate-100 space-y-2">
-              {countdownSeconds > 0 && !showCallOption ? (
-                <div className="text-center text-[11px] text-slate-500 flex items-center justify-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-slate-400" />
-                  <span>
-                    Automated voice call option in <strong>{countdownSeconds}s</strong> if SMS is delayed (FR-1.7)
-                  </span>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={handleTriggerVoiceCallOtp}
-                  className="w-full py-2.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-bold rounded-xl text-xs flex items-center justify-center gap-2 transition"
-                >
-                  <PhoneIncoming className="w-4 h-4 text-blue-600 animate-bounce" />
-                  <span>{callActive ? 'Calling your phone now...' : t.callWithCode}</span>
-                </button>
-              )}
-            </div>
           </div>
         )}
 
@@ -472,9 +428,11 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               </span>
             </label>
 
+            {error && <p role="alert" className="text-xs text-red-700">{error}</p>}
+
             <button
               onClick={handleFinalConsent}
-              disabled={!consentChecked}
+              disabled={!consentChecked || isLoading}
               className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl shadow-md transition disabled:opacity-50 text-xs flex items-center justify-center gap-2"
             >
               <CheckCircle2 className="w-4 h-4" />

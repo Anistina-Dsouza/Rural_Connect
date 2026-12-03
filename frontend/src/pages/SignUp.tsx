@@ -1,18 +1,22 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import type { ConfirmationResult } from "firebase/auth";
 import { ApiService } from "../services/api";
 import { setAuthToken, parseJwt } from "../services/auth";
+import { confirmFirebasePhoneOtp, sendFirebasePhoneOtp } from "../services/firebaseAuth";
 
 type UserRole = "PATIENT" | "DOCTOR";
+const DEMO_SIGNUP_OTP = "123456";
 
 export default function SignUp() {
   const [phone, setPhone] = useState("");
+  const [firebaseConfirmation, setFirebaseConfirmation] = useState<ConfirmationResult | null>(null);
   const [otp, setOtp] = useState("");
+  const [demoOtp, setDemoOtp] = useState("");
   const [role, setRole] = useState<UserRole>("PATIENT");
   const [step, setStep] = useState<"details" | "otp">("details");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [demoOtp, setDemoOtp] = useState("");
   const navigate = useNavigate();
 
   const requestOtp = async () => {
@@ -22,32 +26,41 @@ export default function SignUp() {
     }
     setError("");
     setLoading(true);
-    try {
-      const res = await ApiService.sendOtp(phone);
-      if (res.success) {
-        setStep("otp");
-        if (res.autoReadOtp) setDemoOtp(res.autoReadOtp);
-      } else {
-        setError(res.message ?? "Failed to send OTP");
-      }
-    } catch {
-      setError("Unable to request OTP. Using demo mode.");
+    if (import.meta.env.DEV) {
+      setDemoOtp(DEMO_SIGNUP_OTP);
+      setOtp(DEMO_SIGNUP_OTP);
       setStep("otp");
-      setDemoOtp("123456");
+      setLoading(false);
+      return;
+    }
+    try {
+      const confirmation = await sendFirebasePhoneOtp(phone, "firebase-recaptcha-signup");
+      setFirebaseConfirmation(confirmation);
+      setStep("otp");
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : "Unable to send OTP. Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
   const submitOtp = async () => {
-    if (otp.length < 4) {
-      setError("Please enter the OTP");
+    if (otp.length !== 6) {
+      setError("Please enter the 6-digit OTP");
       return;
     }
     setError("");
     setLoading(true);
     try {
-      const res = await ApiService.verifyOtp(phone, otp, undefined, role);
+      let res;
+      if (import.meta.env.DEV) {
+        if (otp !== DEMO_SIGNUP_OTP) throw new Error("The demo code is incorrect.");
+        res = await ApiService.createDemoSession(phone, otp, role);
+      } else {
+        if (!firebaseConfirmation) throw new Error("Request a new verification code before continuing.");
+        const idToken = await confirmFirebasePhoneOtp(firebaseConfirmation, otp);
+        res = await ApiService.createFirebaseSession(idToken, role);
+      }
       if (res.success && res.token) {
         setAuthToken(res.token);
         const payload = parseJwt(res.token);
@@ -56,13 +69,8 @@ export default function SignUp() {
       } else {
         setError(res.message ?? "OTP verification failed");
       }
-    } catch {
-      // Demo fallback
-      const demoToken = btoa(JSON.stringify({ alg: "HS256" })) + "." +
-        btoa(JSON.stringify({ phone, role, exp: Date.now() + 86400000 })) + ".demo";
-      setAuthToken(demoToken);
-      if (role === "DOCTOR") navigate("/doctor");
-      else navigate("/patient");
+    } catch (verificationError) {
+      setError(verificationError instanceof Error ? verificationError.message : "OTP verification failed. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -85,6 +93,12 @@ export default function SignUp() {
           <h2 className="text-xl font-semibold text-slate-800 mb-6">
             {step === "details" ? "Sign Up" : "Verify OTP"}
           </h2>
+          <div id="firebase-recaptcha-signup"></div>
+          {import.meta.env.DEV && demoOtp && (
+            <p className="mb-4 text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3">
+              Local demo OTP: <span className="font-mono font-bold tracking-widest">{demoOtp}</span>
+            </p>
+          )}
 
           {step === "details" && (
             <div className="space-y-5">
@@ -166,16 +180,12 @@ export default function SignUp() {
             <div className="space-y-5">
               <div className="bg-slate-50 rounded-xl p-4 text-sm text-slate-600">
                 <p>
-                  OTP sent to <span className="font-semibold text-slate-800">+91 {phone}</span>
+                  {import.meta.env.DEV ? "Demo OTP for" : "OTP sent to"}{" "}
+                  <span className="font-semibold text-slate-800">+91 {phone}</span>
                 </p>
                 <p className="mt-1">
                   Registering as <span className="font-semibold text-slate-800">{role === "DOCTOR" ? "Doctor" : "Patient"}</span>
                 </p>
-                {demoOtp && (
-                  <p className="mt-1 text-emerald-600 font-medium">
-                    Demo OTP: <span className="font-mono tracking-widest">{demoOtp}</span>
-                  </p>
-                )}
               </div>
 
               {/* OTP input */}
@@ -196,7 +206,7 @@ export default function SignUp() {
               {/* Verify */}
               <button
                 onClick={submitOtp}
-                disabled={loading || otp.length < 4}
+                disabled={loading || otp.length !== 6}
                 className="w-full py-3 px-4 rounded-xl font-semibold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm shadow-emerald-200"
               >
                 {loading ? (
@@ -218,6 +228,7 @@ export default function SignUp() {
                   setStep("details");
                   setOtp("");
                   setError("");
+                  setFirebaseConfirmation(null);
                   setDemoOtp("");
                 }}
                 className="w-full text-sm text-slate-500 hover:text-emerald-600 transition-colors"

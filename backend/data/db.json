@@ -12,13 +12,13 @@
       "phoneNumber": "1234567890",
       "preferredLanguage": "hi",
       "role": "PATIENT",
-      "updatedAt": "2026-12-02T17:41:52.363Z"
+      "updatedAt": "2026-12-03T08:25:44.970Z"
     },
     "9876543210": {
       "_id": "6afc4b98cf418befa6414df6",
       "id": "usr-patient-1",
       "__v": 0,
-      "activeProfileId": "prof-1",
+      "activeProfileId": "prof-2",
       "consentGiven": true,
       "createdAt": "Wed Nov 18 2026 14:18:04 GMT+0530 (India Standard Time)",
       "isVerified": true,
@@ -63,7 +63,7 @@
       "phoneNumber": "9822334455",
       "preferredLanguage": "en",
       "role": "DOCTOR",
-      "updatedAt": "2026-12-02T17:58:42.379Z"
+      "updatedAt": "2026-12-03T08:26:43.753Z"
     },
     "NMC/MCI-2018-84729": {
       "id": "usr-doc-1",
@@ -106,7 +106,7 @@
       "phoneNumber": "9822334455",
       "preferredLanguage": "en",
       "role": "DOCTOR",
-      "updatedAt": "2026-12-02T17:58:42.379Z"
+      "updatedAt": "2026-12-03T08:26:43.753Z"
     },
     "9811223344": {
       "_id": "6afc4b98cf418befa6414df8",
@@ -200,7 +200,7 @@
       "phoneNumber": "9822334455",
       "preferredLanguage": "en",
       "role": "DOCTOR",
-      "updatedAt": "2026-12-02T17:58:42.379Z"
+      "updatedAt": "2026-12-03T08:26:43.753Z"
     },
     "9800112233": {
       "_id": "6afc4b98cf418befa6414df9",
@@ -228,7 +228,7 @@
       "phoneNumber": "1234567890",
       "preferredLanguage": "hi",
       "role": "PATIENT",
-      "updatedAt": "2026-12-02T17:41:52.363Z"
+      "updatedAt": "2026-12-03T08:25:44.970Z"
     }
   },
   "profiles": {
@@ -1597,7 +1597,7 @@
         "specialization": "General Physician & Telehealth Specialist",
         "updatedAt": "2026-11-18T08:52:18.772Z"
       },
-      "status": "QUEUED",
+      "status": "COMPLETED",
       "triageSummary": {
         "triageLevel": "CONSULT_SOON",
         "confidenceScore": 0.96,
@@ -1706,8 +1706,11 @@
         }
       ],
       "createdAt": "2026-12-03T08:26:31.001Z",
-      "updatedAt": "2026-12-03T08:26:31.001Z",
-      "__v": 0
+      "updatedAt": "2026-12-03T08:27:34.624Z",
+      "__v": 0,
+      "startedAt": "2026-12-03T08:26:56.665Z",
+      "endedAt": "2026-12-03T08:27:34.624Z",
+      "prescriptionId": "RC-2026-90775"
     }
   },
   "prescriptions": {
@@ -2349,15 +2352,82 @@
       "createdAt": "2026-12-02T18:00:51.698Z",
       "updatedAt": "2026-12-02T18:00:51.698Z",
       "__v": 0
+    },
+    "RC-2026-90775": {
+      "_id": "6b1127f68ce9a46d7b25fe1e",
+      "id": "RC-2026-90775",
+      "consultationId": "CONS-390976",
+      "patientName": "सुनीता देवी (Sunita Devi)",
+      "patientAge": 34,
+      "patientGender": "Female",
+      "patientPhone": "1234567890",
+      "doctorName": "रमेश पटेल (Dr. Ramesh Patel)",
+      "doctorRegNo": "NMC/MCI-2018-84729",
+      "doctorCouncil": "Gujarat Medical Council / NMC India",
+      "doctorSignatureDate": "03 Dec 2026",
+      "diagnosis": "बुखार है",
+      "localizedContent": {
+        "hi": {
+          "generalAdvice": "साधारण नल के पानी में सूती कपड़ा भिगोकर माथे, गर्दन और बांहों पर पट्टियां रखें। हल्के सूती कपड़े पहनें। बर्फ या ठंडे पानी का इस्तेमाल न करें।"
+        }
+      },
+      "symptoms": [
+        "बुखार है"
+      ],
+      "medicines": [
+        {
+          "id": "med_1796286430713",
+          "name": "Paracetamol Syr 250mg",
+          "dosage": "5ml SOS",
+          "frequency": "As directed",
+          "timing": "After Food",
+          "durationDays": 3,
+          "instructionEn": "Use 5ml SOS, As directed, for 3 days as directed by your doctor.",
+          "instructionHi": "",
+          "instructionGu": "",
+          "_id": "6b1127f68ce9a46d7b25fe1f"
+        },
+        {
+          "id": "med_1796286431675",
+          "name": "ORS Sachet (1L)",
+          "dosage": "200ml post stool",
+          "frequency": "As directed",
+          "timing": "After Food",
+          "durationDays": 3,
+          "instructionEn": "Use 200ml post stool, As directed, for 3 days as directed by your doctor.",
+          "instructionHi": "",
+          "instructionGu": "",
+          "_id": "6b1127f68ce9a46d7b25fe20"
+        },
+        {
+          "id": "med_1796286432840",
+          "name": "Domperidone Drops",
+          "dosage": "3 drops SOS",
+          "frequency": "As directed",
+          "timing": "After Food",
+          "durationDays": 3,
+          "instructionEn": "Use 3 drops SOS, As directed, for 3 days as directed by your doctor.",
+          "instructionHi": "",
+          "instructionGu": "",
+          "_id": "6b1127f68ce9a46d7b25fe21"
+        }
+      ],
+      "generalAdvice": "साधारण नल के पानी में सूती कपड़ा भिगोकर माथे, गर्दन और बांहों पर पट्टियां रखें। हल्के सूती कपड़े पहनें। बर्फ या ठंडे पानी का इस्तेमाल न करें।",
+      "followUpDays": 3,
+      "verificationQrData": "https://ruralcare.gov.in/verify/RC-2026-90775",
+      "isOfflineAvailable": true,
+      "createdAt": "2026-12-03T08:27:34.506Z",
+      "updatedAt": "2026-12-03T08:27:34.506Z",
+      "__v": 0
     }
   },
   "auditLogs": [
     {
-      "id": "AUD-9087",
-      "timestamp": "2026-12-03 08:26",
-      "patientPhone": "1234567890",
-      "profileName": "सुनीता देवी (Sunita Devi)",
-      "initialComplaint": "बुखार है",
+      "id": "AUD-9550",
+      "timestamp": "2026-12-03 13:35",
+      "patientPhone": "9876543210",
+      "profileName": "रमेश पटेल (Ramesh Patel, Elder)",
+      "initialComplaint": "bukhar h",
       "aiTriageLevel": "CONSULT_SOON",
       "doctorFinalDisposition": "CONSULT_SOON",
       "isConcordant": true,
@@ -2556,6 +2626,23 @@
       "reviewedByClinician": false,
       "timestamp": "2026-12-02 17:59",
       "updatedAt": "2026-12-02T17:59:54.622Z"
+    },
+    {
+      "_id": "6b1127b5e5a6ec3b5075be93",
+      "id": "AUD-9087",
+      "__v": 0,
+      "aiTriageLevel": "CONSULT_SOON",
+      "clinicalNotes": "Symptoms duration > 3 days, moderate/severe discomfort, or existing chronic ailment",
+      "createdAt": "2026-12-03T08:26:29.091Z",
+      "doctorFinalDisposition": "CONSULT_SOON",
+      "initialComplaint": "बुखार है",
+      "isConcordant": true,
+      "patientPhone": "1234567890",
+      "profileName": "सुनीता देवी (Sunita Devi)",
+      "redFlagsDetected": [],
+      "reviewedByClinician": false,
+      "timestamp": "2026-12-03 08:26",
+      "updatedAt": "2026-12-03T08:26:29.091Z"
     }
   ],
   "facilities": [
@@ -2587,9 +2674,7 @@
       "updatedAt": "2026-11-18T08:52:21.742Z"
     }
   ],
-  "activeQueue": [
-    "CONS-390976"
-  ],
+  "activeQueue": [],
   "vitals": {
     "9876543210": [
       {
@@ -2655,5 +2740,5 @@
       "updatedAt": "2026-11-18T08:52:20.814Z"
     }
   },
-  "lastSaved": "2026-12-03T08:26:44.258Z"
+  "lastSaved": "2026-12-03T13:35:40.064Z"
 }
