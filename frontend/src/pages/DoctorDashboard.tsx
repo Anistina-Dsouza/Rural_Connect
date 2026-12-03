@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { clearAuth } from '../services/auth';
 import { ApiService } from '../services/api';
 import { generatePrescriptionPdf } from '../utils/pdfGenerator';
-import { Prescription } from '../types';
+import { Language, LocalizedPrescriptionContent, Prescription } from '../types';
 import { getDoctorSession, setDoctorSession } from '../services/auth';
 import { AgoraVideoPlayer } from '../components/AgoraVideoPlayer';
 import { useAgoraCall } from '../hooks/useAgoraCall';
@@ -28,6 +28,12 @@ interface QueuePatient {
 
 export default function DoctorDashboard() {
   const navigate = useNavigate();
+  const [currentLanguage, setCurrentLanguage] = useState<Language>(() => {
+    const savedLanguage = localStorage.getItem('ruralcare_session_lang');
+    return savedLanguage === 'en' || savedLanguage === 'hi' || savedLanguage === 'gu'
+      ? savedLanguage
+      : 'hi';
+  });
 
   // ── Doctor identity ──
   const [doctorProfile, setDoctorProfile] = useState<{
@@ -91,6 +97,25 @@ export default function DoctorDashboard() {
   const [loading, setLoading] = useState(false);
   const [lastPrescription, setLastPrescription] = useState<Prescription | null>(null);
   const [activeTab, setActiveTab] = useState<'summary' | 'chat'>('summary');
+  const [localizedContent, setLocalizedContent] = useState<
+    Partial<Record<'hi' | 'gu', LocalizedPrescriptionContent>>
+  >({ hi: {}, gu: {} });
+
+  const updateLocalizedContent = (
+    language: 'hi' | 'gu',
+    field: keyof LocalizedPrescriptionContent,
+    value: string
+  ) => {
+    setLocalizedContent((previous) => ({
+      ...previous,
+      [language]: {
+        ...previous[language],
+        [field]: field === 'symptoms'
+          ? value.split(',').map((symptom) => symptom.trim()).filter(Boolean)
+          : value,
+      },
+    }));
+  };
 
   // Custom medicine input state
   const [customMedName, setCustomMedName] = useState('');
@@ -182,14 +207,19 @@ export default function DoctorDashboard() {
   // Prescribed Meds state (starts empty - doctor adds real medicines)
   const [prescribedMeds, setPrescribedMeds] = useState<any[]>([]);
 
-  const addQuickMed = (medName: string, defaultDose: string) => {
+  const addQuickMed = (
+    medName: string,
+    defaultDose: string,
+    frequency: string = 'As directed',
+    durationDays: number = 3
+  ) => {
     const newMed = {
       id: 'med_' + Date.now(),
       name: medName,
       icon: 'medication',
       iconColor: 'text-primary',
-      schedule: [defaultDose, '3 Days'],
-      instructions: 'Take strictly as per medical officer directions.',
+      schedule: [defaultDose, frequency, `${durationDays} days`],
+      instructions: `Use ${defaultDose}, ${frequency}, for ${durationDays} days as directed by your doctor.`,
     };
     setPrescribedMeds(prev => [...prev, newMed]);
   };
@@ -229,6 +259,13 @@ export default function DoctorDashboard() {
       const patientName = activePatient?.name || activeConsultation?.patientProfile?.name || 'Patient';
       const patientAge = activePatient?.age || activeConsultation?.patientProfile?.age || 28;
       const patientGender = activePatient?.gender === 'F' ? 'Female' : 'Male';
+      const patientLocalizedContent = { ...localizedContent };
+      if (adviceLang === 'HI' && adviceText.trim() && !patientLocalizedContent.hi?.generalAdvice) {
+        patientLocalizedContent.hi = {
+          ...patientLocalizedContent.hi,
+          generalAdvice: adviceText.trim(),
+        };
+      }
 
       const prescriptionPayload = {
         consultationId: activePatientId,
@@ -237,17 +274,18 @@ export default function DoctorDashboard() {
         patientGender,
         patientPhone,
         diagnosis: workingDiagnosis,
+        localizedContent: patientLocalizedContent,
         symptoms: [activePatient?.complaint || 'Acute Illness'],
         medicines: prescribedMeds.map((m) => ({
           id: m.id,
           name: m.name,
           dosage: m.schedule[0] || 'Standard Dose',
-          frequency: m.schedule[1] || '1-0-1',
+          frequency: m.schedule[1] || 'As directed',
           timing: 'After Food' as const,
-          durationDays: 3,
+          durationDays: Number.parseInt(m.schedule[2], 10) || 3,
           instructionEn: m.instructions,
-          instructionHi: m.instructions,
-          instructionGu: m.instructions,
+          instructionHi: localizedContent.hi?.medicineInstructions?.[m.id] || '',
+          instructionGu: localizedContent.gu?.medicineInstructions?.[m.id] || '',
         })),
         generalAdvice: adviceText,
         followUpDays: 3,
@@ -268,7 +306,7 @@ export default function DoctorDashboard() {
 
       // Instantly generate & download PDF for doctor
       try {
-        await generatePrescriptionPdf(fullPrescription);
+        await generatePrescriptionPdf(fullPrescription, currentLanguage);
       } catch (pdfErr) {
         console.error('Prescription saved, but PDF generation failed:', pdfErr);
         setActionError('Prescription was saved, but the PDF could not be generated.');
@@ -320,6 +358,7 @@ export default function DoctorDashboard() {
     setActivePatientId(patient.id);
     setActiveConsultation(patient.rawConsultation);
     setPrescribedMeds([]);
+    setLocalizedContent({ hi: {}, gu: {} });
     setLastPrescription(null);
     setIsSigned(false);
     setRxSuccessMsg('');
@@ -451,7 +490,16 @@ export default function DoctorDashboard() {
           <div className="flex items-center gap-4">
             <div className="flex items-center bg-surface-container-low rounded-lg px-2 py-1 border border-surface-container-high">
               <span className="material-symbols-outlined text-on-surface-variant text-base mr-1">translate</span>
-              <select className="bg-transparent text-xs text-on-surface font-semibold outline-none cursor-pointer">
+              <select
+                value={currentLanguage}
+                onChange={(event) => {
+                  const language = event.target.value as Language;
+                  setCurrentLanguage(language);
+                  localStorage.setItem('ruralcare_session_lang', language);
+                }}
+                aria-label="Dashboard language"
+                className="bg-transparent text-xs text-on-surface font-semibold outline-none cursor-pointer"
+              >
                 <option value="en">English (Clinical)</option>
                 <option value="hi">हिन्दी (परामर्श)</option>
                 <option value="gu">ગુજરાતી</option>
@@ -1110,7 +1158,9 @@ export default function DoctorDashboard() {
                         if (!customMedName.trim()) return;
                         addQuickMed(
                           customMedName.trim(),
-                          `${customMedDose || 'Standard dose'} • ${customMedFreq || '1-0-1'} • ${customMedDuration || '3 days'}`
+                          customMedDose || 'Standard dose',
+                          customMedFreq || '1-0-1',
+                          Number.parseInt(customMedDuration, 10) || 3
                         );
                         setCustomMedName('');
                         setCustomMedDose('');
@@ -1189,6 +1239,66 @@ export default function DoctorDashboard() {
                 ></textarea>
               </div>
 
+              <details className="rounded-xl border border-surface-container-high bg-surface-container-low p-3">
+                <summary className="cursor-pointer text-xs font-bold text-on-surface">
+                  Patient language versions (clinician-reviewed)
+                </summary>
+                <p className="mt-1 text-[11px] text-on-surface-variant">
+                  Enter verified translations. Patients will see the original text when a translation is blank.
+                </p>
+                {(['hi', 'gu'] as const).map((language) => (
+                  <div key={language} className="mt-3 space-y-2 border-t border-surface-container-high pt-3">
+                    <h4 className="text-xs font-bold text-primary">
+                      {language === 'hi' ? 'हिन्दी' : 'ગુજરાતી'}
+                    </h4>
+                    <input
+                      type="text"
+                      aria-label={`${language} diagnosis`}
+                      placeholder="Diagnosis"
+                      value={localizedContent[language]?.diagnosis || ''}
+                      onChange={(event) => updateLocalizedContent(language, 'diagnosis', event.target.value)}
+                      className="w-full rounded-lg border border-surface-container-high bg-surface px-2.5 py-2 text-xs"
+                    />
+                    <input
+                      type="text"
+                      aria-label={`${language} symptoms`}
+                      placeholder="Symptoms (separate with commas)"
+                      value={localizedContent[language]?.symptoms?.join(', ') || ''}
+                      onChange={(event) => updateLocalizedContent(language, 'symptoms', event.target.value)}
+                      className="w-full rounded-lg border border-surface-container-high bg-surface px-2.5 py-2 text-xs"
+                    />
+                    <textarea
+                      rows={2}
+                      aria-label={`${language} general advice`}
+                      placeholder="General advice"
+                      value={localizedContent[language]?.generalAdvice || ''}
+                      onChange={(event) => updateLocalizedContent(language, 'generalAdvice', event.target.value)}
+                      className="w-full rounded-lg border border-surface-container-high bg-surface px-2.5 py-2 text-xs"
+                    />
+                    {prescribedMeds.map((medicine) => (
+                      <textarea
+                        key={medicine.id}
+                        rows={2}
+                        aria-label={`${language} instructions for ${medicine.name}`}
+                        placeholder={`${medicine.name} instructions`}
+                        value={localizedContent[language]?.medicineInstructions?.[medicine.id] || ''}
+                        onChange={(event) => setLocalizedContent((previous) => ({
+                          ...previous,
+                          [language]: {
+                            ...previous[language],
+                            medicineInstructions: {
+                              ...previous[language]?.medicineInstructions,
+                              [medicine.id]: event.target.value,
+                            },
+                          },
+                        }))}
+                        className="w-full rounded-lg border border-surface-container-high bg-surface px-2.5 py-2 text-xs"
+                      />
+                    ))}
+                  </div>
+                ))}
+              </details>
+
               {/* In-Person Escalation & PHC Referral Trigger */}
               <div className="bg-surface-container-high rounded-xl p-3 border border-surface-container-highest">
                 <label className="flex items-start gap-2 cursor-pointer">
@@ -1234,7 +1344,7 @@ export default function DoctorDashboard() {
                 {lastPrescription && (
                   <button
                     type="button"
-                    onClick={() => generatePrescriptionPdf(lastPrescription)}
+                    onClick={() => generatePrescriptionPdf(lastPrescription, currentLanguage)}
                     className="w-full bg-emerald-700 hover:bg-emerald-800 text-white py-2.5 px-4 rounded-xl font-bold text-xs shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 border border-emerald-500"
                   >
                     <span className="material-symbols-outlined text-base">picture_as_pdf</span>

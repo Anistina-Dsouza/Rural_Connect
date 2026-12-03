@@ -20,7 +20,7 @@ export const RED_FLAG_PATTERNS: RedFlagPattern[] = [
   {
     id: 'RESPIRATORY',
     category: 'Severe Respiratory Distress',
-    keywords: ['cannot breathe', 'difficulty breathing', 'shortness of breath', 'blue lips', 'सांस लेने में तकलीफ', 'श्વાસ લેવામાં તકલીફ', 'gasping'],
+    keywords: ['cannot breathe', 'difficulty breathing', 'shortness of breath', 'blue lips', 'सांस लेने में तकलीफ', 'શ્વાસ લેવામાં તકલીફ', 'gasping'],
     explanation: 'Severe airway obstruction, acute asthma, or severe pulmonary distress.',
     immediateAction: 'Sit upright, loosen tight clothing around neck/chest, call 108 or rush to nearest CHC/Hospital with oxygen.'
   },
@@ -155,4 +155,3 @@ export const NEARBY_RURAL_FACILITIES = [
     ambulanceTime: '30-40 mins'
   }
 ];
-

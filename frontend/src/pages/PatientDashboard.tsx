@@ -8,7 +8,8 @@ import {
   ClinicalTriageResult, 
   Doctor, 
   CallBandwidthMode, 
-  Prescription 
+  Prescription,
+  SymptomMessage
 } from '../types';
 import { ApiService } from '../services/api';
 import { Header } from '../components/Header';
@@ -26,7 +27,12 @@ import { FollowUpCheckIn } from '../components/FollowUpCheckIn';
 export default function PatientDashboard() {
   const navigate = useNavigate();
   // App Global State (FR-1.2: Language selected at first launch, can change anytime)
-  const [currentLanguage, setCurrentLanguage] = useState<Language>('hi');
+  const [currentLanguage, setCurrentLanguage] = useState<Language>(() => {
+    const savedLanguage = localStorage.getItem('ruralcare_session_lang');
+    return savedLanguage === 'en' || savedLanguage === 'hi' || savedLanguage === 'gu'
+      ? savedLanguage
+      : 'hi';
+  });
   const [currentRole, setCurrentRole] = useState<UserRole>('PATIENT');
   const [lowBandwidthMode, setLowBandwidthMode] = useState<boolean>(false);
   const [bandwidthMode, setBandwidthMode] = useState<CallBandwidthMode>('ADAPTIVE');
@@ -52,6 +58,12 @@ export default function PatientDashboard() {
       profiles: []
     };
   });
+
+  const handleLanguageChange = (language: Language) => {
+    setCurrentLanguage(language);
+    setUserSession((previous) => ({ ...previous, preferredLanguage: language }));
+    localStorage.setItem('ruralcare_session_lang', language);
+  };
 
   // Current Patient Active Profile
   const activeProfile = userSession.profiles.find(p => p.id === userSession.activeProfileId) || userSession.profiles[0] || {
@@ -81,6 +93,7 @@ export default function PatientDashboard() {
   type PatientScreen = 'CHAT' | 'EMERGENCY' | 'QUEUE' | 'VIDEO_CALL' | 'PRESCRIPTION' | 'VERIFY' | 'FOLLOW_UP';
   const [patientScreen, setPatientScreen] = useState<PatientScreen>('CHAT');
   const [triageSummary, setTriageSummary] = useState<ClinicalTriageResult | null>(null);
+  const [triageChatMessages, setTriageChatMessages] = useState<SymptomMessage[]>([]);
   const [emergencyRedFlags, setEmergencyRedFlags] = useState<string[]>([]);
   const [currentConsultationId, setCurrentConsultationId] = useState<string>('CONS-DEFAULT');
 
@@ -254,7 +267,18 @@ export default function PatientDashboard() {
 
   const handleJoinQueue = async () => {
     try {
-      const res = await ApiService.joinQueue(userSession.phoneNumber, activeProfile, triageSummary, bandwidthMode);
+      const formattedChat = triageChatMessages.map((m) => ({
+        sender: m.sender === 'ai' ? 'RuralCare AI' : activeProfile.name || 'Patient',
+        text: m.text,
+        time: m.timestamp
+      }));
+      const res = await ApiService.joinQueue(
+        userSession.phoneNumber,
+        activeProfile,
+        triageSummary,
+        bandwidthMode,
+        formattedChat
+      );
       if (res && res.consultation) {
         setCurrentConsultationId(res.consultation.id);
         if (res.consultation.doctor) {
@@ -270,7 +294,7 @@ export default function PatientDashboard() {
       {/* Global Header */}
       <Header
         currentLanguage={currentLanguage}
-        onLanguageChange={setCurrentLanguage}
+        onLanguageChange={handleLanguageChange}
         currentRole={currentRole}
         onRoleChange={role => { 
           if (role === 'DOCTOR') {
@@ -309,9 +333,11 @@ export default function PatientDashboard() {
             <SymptomChat
               currentLanguage={currentLanguage}
               activeProfile={activeProfile}
+              phoneNumber={userSession.phoneNumber}
               onTriageComplete={handleTriageComplete}
               onEmergencyTriggered={handleEmergencyTriggered}
               onDirectDoctorRequest={handleJoinQueue}
+              onMessagesChange={setTriageChatMessages}
             />
           )}
           {patientScreen === 'EMERGENCY' && (
@@ -423,7 +449,7 @@ export default function PatientDashboard() {
       {/* Modals */}
       <OnboardingModal
         currentLanguage={currentLanguage}
-        onLanguageChange={setCurrentLanguage}
+        onLanguageChange={handleLanguageChange}
         isOpen={isOnboardingOpen}
         onComplete={(newSession) => {
           setUserSession(newSession);

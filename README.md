@@ -151,6 +151,17 @@ npm run build
 
 Set `AGORA_APP_ID` and `AGORA_APP_CERTIFICATE` in `backend/.env` using credentials from the Agora Console. The backend issues consultation-scoped RTC tokens that expire after one hour; the certificate is never sent to the browser. Both the patient and assigned doctor must be signed in to join the same consultation channel.
 
+### Gemini Symptom Chat
+
+To enable Gemini-powered symptom intake, add `GEMINI_API_KEY` to `backend/.env` (optionally set `GEMINI_MODEL`, which defaults to `gemini-2.5-flash`):
+
+```env
+GEMINI_API_KEY=your_google_ai_studio_api_key
+GEMINI_MODEL=gemini-2.5-flash
+```
+
+Keep the key on the backend; do not add it to frontend environment variables or commit it. Without a configured key, symptom chat uses the deterministic rule-based fallback.
+
 ---
 
 ## 🛡️ Telemedicine & Safety Compliance

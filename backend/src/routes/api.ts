@@ -16,7 +16,13 @@ import {
   deleteProfile, 
   switchActiveProfile 
 } from '../controllers/profileController.js';
-import { assessTriage } from '../controllers/triageController.js';
+import { assessTriage, triageChat } from '../controllers/triageController.js';
+import {
+  getVoiceStatus,
+  transcribeVoice,
+  synthesizeVoice,
+  translateVoiceText
+} from '../controllers/voiceController.js';
 import { 
   joinQueue, 
   getQueueStatus, 
@@ -96,6 +102,15 @@ router.post('/profiles/switch', switchActiveProfile);
 // SECTION 7.2: CLINICAL AI TRIAGE (FR-2.1 to FR-2.9)
 // ========================================================
 router.post('/triage/assess', assessTriage);
+router.post('/triage/chat', triageChat);
+
+// ========================================================
+// SECTION 7.2B: FREE REGIONAL VOICE & TRANSLATION (Web Speech + Gemini)
+// ========================================================
+router.get('/voice/status', getVoiceStatus);
+router.post('/voice/asr', transcribeVoice);
+router.post('/voice/tts', synthesizeVoice);
+router.post('/voice/translate', translateVoiceText);
 
 // ========================================================
 // SECTION 7.3: EMERGENCY RED-FLAG FLOW & FACILITIES (FR-3)

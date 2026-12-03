@@ -123,6 +123,7 @@ export const PrescriptionSchema = new Schema<IPrescriptionDoc>({
   doctorCouncil:       { type: String, required: true },
   doctorSignatureDate: { type: String, required: true },
   diagnosis:           { type: String, required: true },
+  localizedContent:    { type: Schema.Types.Mixed },
   symptoms:            { type: [String], default: [] },
   medicines: [{
     id:            { type: String },

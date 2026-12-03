@@ -1,199 +1,304 @@
 import { jsPDF } from 'jspdf';
 import QRCode from 'qrcode';
-import { Prescription } from '../types';
+import html2canvas from 'html2canvas';
+import { Language, Prescription } from '../types';
+import { translations } from '../data/translations';
+import {
+  getDoctorDisplayName,
+  getLocalizedMedicineFrequency,
+  getLocalizedMedicineInstruction,
+  getLocalizedMedicineTiming,
+} from './prescriptionFormat';
 
-export async function generatePrescriptionPdf(prescription: Prescription): Promise<void> {
-  const doc = new jsPDF({
-    orientation: 'portrait',
-    unit: 'mm',
-    format: 'a4'
-  });
+const escapeHtml = (value: string): string =>
+  value.replace(/[&<>"']/g, (character) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  })[character] || character);
 
-  const pageWidth = doc.internal.pageSize.getWidth();
-  let currentY = 15;
+const getSafeFileName = (name: string, prescriptionId: string): string => {
+  const asciiName = name
+    .normalize('NFKD')
+    .replace(/[^\x00-\x7F]/g, '')
+    .replace(/[^a-zA-Z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '') || 'Patient';
+  return `Prescription_${asciiName}_${prescriptionId}.pdf`;
+};
 
-  // Header Banner
-  doc.setFillColor(22, 163, 74); // Forest Emerald Green
-  doc.rect(0, 0, pageWidth, 28, 'F');
-
-  doc.setFont('helvetica', 'bold');
-  doc.setTextColor(255, 255, 255);
-  doc.setFontSize(18);
-  doc.text('RuralCare Connect Telemedicine Network', 15, 12);
-
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(9);
-  doc.text('Authorized Digital e-Prescription under India Telemedicine Practice Guidelines 2020', 15, 18);
-  doc.text(`Prescription ID: ${prescription.id} | Date: ${prescription.doctorSignatureDate}`, 15, 23);
-
-  currentY = 36;
-  doc.setTextColor(30, 41, 59);
-
-  // Doctor Details Box (Left) & Patient Details Box (Right)
-  doc.setDrawColor(203, 213, 225);
-  doc.setFillColor(248, 250, 252);
-  doc.roundedRect(12, currentY, 90, 36, 2, 2, 'FD');
-  doc.roundedRect(108, currentY, 90, 36, 2, 2, 'FD');
-
-  // Doctor Info
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(10);
-  doc.text('DOCTOR INFORMATION', 16, currentY + 6);
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(9);
-  doc.text(`Name: Dr. ${prescription.doctorName}`, 16, currentY + 13);
-  doc.text(`Registration: ${prescription.doctorRegNo}`, 16, currentY + 19);
-  doc.text(`Council: ${prescription.doctorCouncil}`, 16, currentY + 25);
-  doc.text(`Consult Mode: Video Teleconsultation`, 16, currentY + 31);
-
-  // Patient Info
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(10);
-  doc.text('PATIENT INFORMATION', 112, currentY + 6);
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(9);
-  doc.text(`Name: ${prescription.patientName}`, 112, currentY + 13);
-  doc.text(`Age / Gender: ${prescription.patientAge} Yrs / ${prescription.patientGender}`, 112, currentY + 19);
-  doc.text(`Mobile: ${prescription.patientPhone}`, 112, currentY + 25);
-  doc.text(`Platform: RuralCare Mobile Connect`, 112, currentY + 31);
-
-  currentY += 44;
-
-  // Clinical Diagnosis
-  doc.setFillColor(240, 253, 244);
-  doc.roundedRect(12, currentY, pageWidth - 24, 16, 2, 2, 'FD');
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(10);
-  doc.setTextColor(21, 128, 61);
-  doc.text('CLINICAL DIAGNOSIS & CHIEF COMPLAINT:', 16, currentY + 6);
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(9);
-  doc.setTextColor(30, 41, 59);
-  doc.text(`${prescription.diagnosis} (Symptoms: ${prescription.symptoms.join(', ')})`, 16, currentY + 12);
-
-  currentY += 24;
-
-  // Rx Medicines Header
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(12);
-  doc.setTextColor(22, 163, 74);
-  doc.text('Rx - PRESCRIBED MEDICINES (Telemedicine Approved)', 12, currentY);
-
-  currentY += 5;
-
-  // Table Header
-  doc.setFillColor(226, 232, 240);
-  doc.rect(12, currentY, pageWidth - 24, 8, 'F');
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(8);
-  doc.setTextColor(51, 65, 85);
-  doc.text('#', 15, currentY + 5);
-  doc.text('Medicine & Dosage', 24, currentY + 5);
-  doc.text('Frequency & Timing', 80, currentY + 5);
-  doc.text('Duration', 130, currentY + 5);
-  doc.text('Instructions (Bilingual)', 150, currentY + 5);
-
-  currentY += 8;
-
-  // Table Rows
-  prescription.medicines.forEach((med, idx) => {
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8);
-    doc.setTextColor(30, 41, 59);
-
-    doc.text(`${idx + 1}`, 15, currentY + 5);
-    doc.setFont('helvetica', 'bold');
-    doc.text(`${med.name} (${med.dosage})`, 24, currentY + 5);
-    doc.setFont('helvetica', 'normal');
-    doc.text(`${med.frequency} [${med.timing}]`, 80, currentY + 5);
-    doc.text(`${med.durationDays} Days`, 130, currentY + 5);
-    
-    // Instructions
-    const instructionText = `${med.instructionEn}`;
-    const wrappedInstructions = doc.splitTextToSize(instructionText, 45);
-    doc.text(wrappedInstructions, 150, currentY + 5);
-
-    const rowHeight = Math.max(12, wrappedInstructions.length * 4 + 6);
-    doc.setDrawColor(241, 245, 249);
-    doc.line(12, currentY + rowHeight - 2, pageWidth - 12, currentY + rowHeight - 2);
-
-    currentY += rowHeight;
-  });
-
-  currentY += 6;
-
-  // General Advice & Follow-up
-  doc.setFillColor(254, 249, 195);
-  doc.roundedRect(12, currentY, pageWidth - 24, 22, 2, 2, 'FD');
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(9);
-  doc.setTextColor(161, 98, 7);
-  doc.text('GENERAL ADVICE & LIFESTYLE GUIDANCE:', 16, currentY + 6);
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(8);
-  doc.setTextColor(51, 65, 85);
-  const adviceLines = doc.splitTextToSize(prescription.generalAdvice, pageWidth - 32);
-  doc.text(adviceLines, 16, currentY + 11);
-  if (prescription.followUpDays) {
-    doc.setFont('helvetica', 'bold');
-    doc.text(`Follow-up recommendation: Re-consult after ${prescription.followUpDays} days if not resolved or sooner if warning signs appear.`, 16, currentY + 18);
-  }
-
-  currentY += 28;
-
-  // Generate QR Code for pharmacist verification
-  const qrVerificationPayload = JSON.stringify({
+export async function generatePrescriptionPdf(
+  prescription: Prescription,
+  language: Language = 'en'
+): Promise<void> {
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const t = translations[language];
+  const content = prescription.localizedContent?.[language];
+  const patientDoctorName = getDoctorDisplayName(prescription.doctorName);
+  const diagnosis = content?.diagnosis || prescription.diagnosis;
+  const symptoms = content?.symptoms?.length ? content.symptoms : prescription.symptoms;
+  const advice = content?.generalAdvice || prescription.generalAdvice;
+  const qrCode = await QRCode.toDataURL(JSON.stringify({
     rxId: prescription.id,
     doctorReg: prescription.doctorRegNo,
     patient: prescription.patientName,
     date: prescription.doctorSignatureDate,
-    verificationUrl: `https://ruralcare.gov.in/verify/${prescription.id}`
-  });
-
-  const qrDataUrl = await QRCode.toDataURL(qrVerificationPayload, {
-    width: 120,
+    verificationUrl: `https://ruralcare.gov.in/verify/${prescription.id}`,
+  }), {
+    width: 180,
     margin: 1,
-    color: {
-      dark: '#14532d',
-      light: '#ffffff'
-    }
+    color: { dark: '#14532d', light: '#ffffff' },
   });
 
-  // Footer: QR Code and Digital Signature Box
-  doc.addImage(qrDataUrl, 'PNG', 15, currentY, 32, 32);
+  const medicineRows = prescription.medicines.map((medicine, index) => {
+    const instruction = content?.medicineInstructions?.[medicine.id]
+      || getLocalizedMedicineInstruction(medicine, language);
 
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(8);
-  doc.setTextColor(15, 23, 42);
-  doc.text('PHARMACIST VERIFICATION QR', 15, currentY + 36);
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(7);
-  doc.setTextColor(100, 116, 139);
-  doc.text('Scan with smartphone camera to verify authenticity', 15, currentY + 40);
+    return `<tr>
+      <td class="number">${index + 1}</td>
+      <td><strong>${escapeHtml(medicine.name)}</strong><span class="sub">${escapeHtml(medicine.dosage)}</span></td>
+      <td>${escapeHtml(getLocalizedMedicineFrequency(medicine.frequency, language))}<span class="sub">${escapeHtml(getLocalizedMedicineTiming(medicine.timing, language))}</span></td>
+      <td>${medicine.durationDays} ${escapeHtml(t.daysUnit)}</td>
+      <td>${escapeHtml(instruction)}</td>
+    </tr>`;
+  }).join('');
 
-  // Doctor Digital Signature Box
-  const sigX = pageWidth - 80;
-  doc.setDrawColor(203, 213, 225);
-  doc.roundedRect(sigX, currentY, 68, 38, 2, 2, 'D');
+  const container = document.createElement('div');
+  container.setAttribute('aria-hidden', 'true');
+  container.style.cssText = [
+    'position:fixed',
+    'left:-10000px',
+    'top:0',
+    'width:794px',
+    'z-index:-1',
+  ].join(';');
+  container.innerHTML = `
+    <article class="prescription">
+      <style>
+        .prescription {
+          box-sizing: border-box;
+          width: 794px;
+          padding: 28px;
+          background: #fff;
+          color: #1e293b;
+          font: 14px/1.45 "Nirmala UI", "Noto Sans Devanagari", "Noto Sans Gujarati", Arial, sans-serif;
+          overflow-wrap: anywhere;
+        }
+        .prescription * { box-sizing: border-box; }
+        .banner {
+          margin: -28px -28px 22px;
+          padding: 20px 28px;
+          color: #fff;
+          background: #15803d;
+        }
+        .banner h1 { margin: 0 0 5px; font-size: 24px; line-height: 1.25; }
+        .banner p { margin: 3px 0; font-size: 11px; }
+        .section-title {
+          margin: 20px 0 9px;
+          color: #166534;
+          font-size: 15px;
+          font-weight: 700;
+        }
+        .meta { display: flex; gap: 12px; }
+        .card {
+          flex: 1;
+          min-width: 0;
+          padding: 13px;
+          border: 1px solid #cbd5e1;
+          border-radius: 9px;
+          background: #f8fafc;
+          break-inside: avoid;
+        }
+        .card h2, .diagnosis h2, .advice h2 {
+          margin: 0 0 7px;
+          font-size: 12px;
+          color: #334155;
+        }
+        .card p { margin: 4px 0; font-size: 11px; }
+        .diagnosis, .advice {
+          margin-top: 16px;
+          padding: 12px 14px;
+          border: 1px solid #bbf7d0;
+          border-radius: 8px;
+          background: #f0fdf4;
+          break-inside: avoid;
+        }
+        .diagnosis p, .advice p { margin: 4px 0; font-size: 11px; white-space: pre-wrap; }
+        .advice { border-color: #fde68a; background: #fefce8; }
+        .advice h2 { color: #92400e; }
+        table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 10px; }
+        thead { display: table-header-group; }
+        th {
+          padding: 8px 6px;
+          color: #334155;
+          background: #e2e8f0;
+          text-align: left;
+          font-size: 9px;
+        }
+        td { padding: 8px 6px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+        tr { break-inside: avoid; page-break-inside: avoid; }
+        th:nth-child(1), td:nth-child(1) { width: 6%; }
+        th:nth-child(2), td:nth-child(2) { width: 23%; }
+        th:nth-child(3), td:nth-child(3) { width: 20%; }
+        th:nth-child(4), td:nth-child(4) { width: 12%; }
+        th:nth-child(5), td:nth-child(5) { width: 39%; }
+        .number { color: #64748b; font-weight: 700; }
+        .sub { display: block; margin-top: 3px; color: #64748b; font-size: 9px; }
+        .follow-up { margin-top: 8px !important; color: #78350f; font-weight: 700; }
+        .verification {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 20px;
+          margin-top: 20px;
+          padding-top: 14px;
+          border-top: 2px solid #e2e8f0;
+          break-inside: avoid;
+        }
+        .qr { width: 112px; height: 112px; }
+        .signature {
+          width: 290px;
+          padding: 12px;
+          border: 1px solid #cbd5e1;
+          border-radius: 8px;
+          text-align: right;
+        }
+        .signature strong { color: #15803d; font-size: 10px; }
+        .signature p { margin: 4px 0; font-size: 9px; }
+        .signature .doctor-name { margin: 9px 0; font: italic 18px Georgia, serif; }
+      </style>
+      <header class="banner">
+        <h1>${escapeHtml(t.appTitle)} e-Prescription</h1>
+        <p>${escapeHtml(t.prescriptionSubtitle)}</p>
+        <p>${escapeHtml(t.rxIdLabel)} ${escapeHtml(prescription.id)} &nbsp; | &nbsp; ${escapeHtml(t.dateLabel)} ${escapeHtml(prescription.doctorSignatureDate)}</p>
+      </header>
+      <section class="meta">
+        <div class="card">
+          <h2>${escapeHtml(t.authorizedPractitioner)}</h2>
+          <p><strong>${escapeHtml(patientDoctorName)}</strong></p>
+          <p>${escapeHtml(t.nmcRegLabel)} ${escapeHtml(prescription.doctorRegNo)}</p>
+          <p>${escapeHtml(prescription.doctorCouncil)}</p>
+          <p>${escapeHtml(t.videoConsultation)}</p>
+        </div>
+        <div class="card">
+          <h2>${escapeHtml(t.patientDetailsHeading)}</h2>
+          <p><strong>${escapeHtml(prescription.patientName)}</strong></p>
+          <p>${escapeHtml(t.ageGenderLabel)} ${prescription.patientAge} ${escapeHtml(t.yearsUnit)} / ${escapeHtml(prescription.patientGender === 'Female' ? t.genderFemale : prescription.patientGender === 'Male' ? t.genderMale : t.genderOther)}</p>
+          <p>${escapeHtml(t.phoneLabel)} ${escapeHtml(prescription.patientPhone)}</p>
+        </div>
+      </section>
+      <section class="diagnosis">
+        <h2>${escapeHtml(t.clinicalDiagnosisFindings)}</h2>
+        <p><strong>${escapeHtml(diagnosis)}</strong></p>
+        <p>${escapeHtml(t.symptomsLabel)} ${escapeHtml(symptoms.join(', '))}</p>
+      </section>
+      <h2 class="section-title">${escapeHtml(t.scheduleHeading)}</h2>
+      <table>
+        <thead><tr>
+          <th>#</th>
+          <th>${escapeHtml(t.medTableColMedicine)}</th>
+          <th>${escapeHtml(t.medTableColFrequency)}</th>
+          <th>${escapeHtml(t.medTableColDuration)}</th>
+          <th>${escapeHtml(t.medTableColInstructions)}</th>
+        </tr></thead>
+        <tbody>${medicineRows}</tbody>
+      </table>
+      <section class="advice">
+        <h2>${escapeHtml(t.generalAdviceHeading)}</h2>
+        <p>${escapeHtml(advice)}</p>
+        ${prescription.followUpDays
+          ? `<p class="follow-up">${escapeHtml(t.followUpPrefix)} ${prescription.followUpDays} ${escapeHtml(t.followUpSuffix)}</p>`
+          : ''}
+      </section>
+      <footer class="verification">
+        <div>
+          <img class="qr" src="${qrCode}" alt="Prescription verification QR code">
+          <p><strong>${escapeHtml(t.pharmacistQrHeading)}</strong></p>
+          <p>${escapeHtml(t.scanToVerifyText)}</p>
+        </div>
+        <div class="signature">
+          <strong>${escapeHtml(t.digitallySignedBy)}</strong>
+          <p class="doctor-name">${escapeHtml(patientDoctorName)}</p>
+          <p>${escapeHtml(t.regLabel)} ${escapeHtml(prescription.doctorRegNo)}</p>
+          <p>${escapeHtml(t.timestampLabel)} ${escapeHtml(prescription.createdAt.slice(0, 10))}</p>
+          <p>Prescription ID: ${escapeHtml(prescription.id)}</p>
+        </div>
+      </footer>
+    </article>`;
 
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(8);
-  doc.setTextColor(22, 163, 74);
-  doc.text('DIGITALLY SIGNED & AUTHORIZED', sigX + 5, currentY + 6);
+  document.body.appendChild(container);
+  try {
+    await document.fonts.ready;
+    const prescriptionElement = container.firstElementChild;
+    if (!(prescriptionElement instanceof HTMLElement)) {
+      throw new Error('Prescription PDF content could not be prepared.');
+    }
 
-  doc.setFont('times', 'italic');
-  doc.setFontSize(14);
-  doc.setTextColor(15, 23, 42);
-  doc.text(`Dr. ${prescription.doctorName}`, sigX + 8, currentY + 16);
+    const renderedPage = await html2canvas(prescriptionElement, {
+      backgroundColor: '#ffffff',
+      scale: 2,
+      useCORS: false,
+      windowWidth: 794,
+    });
 
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(7);
-  doc.setTextColor(100, 116, 139);
-  doc.text(`NMC Reg No: ${prescription.doctorRegNo}`, sigX + 5, currentY + 23);
-  doc.text(`Timestamp: ${prescription.createdAt}`, sigX + 5, currentY + 28);
-  doc.text(`Cryptographic Hash: SHA256-RC-${prescription.id.slice(-6)}`, sigX + 5, currentY + 33);
+    const margin = 10;
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const printableWidth = pageWidth - margin * 2;
+    const printableHeight = pageHeight - margin * 2;
+    const pixelsPerUnit = renderedPage.width / printableWidth;
+    const pageSliceHeight = Math.floor(printableHeight * pixelsPerUnit);
+    const articleTop = prescriptionElement.getBoundingClientRect().top;
+    const breakpoints = Array.from(prescriptionElement.querySelectorAll(
+      'header, .meta, .diagnosis, .section-title, tbody tr, .advice, .verification'
+    ))
+      .map((element) => Math.round((element.getBoundingClientRect().bottom - articleTop) * 2))
+      .filter((point) => point > 0 && point < renderedPage.height)
+      .sort((left, right) => left - right);
 
-  // Save the PDF
-  doc.save(`Prescription_${prescription.patientName.replace(/\s+/g, '_')}_${prescription.id}.pdf`);
+    let verticalOffset = 0;
+    while (verticalOffset < renderedPage.height) {
+      const maxPageEnd = Math.min(verticalOffset + pageSliceHeight, renderedPage.height);
+      const safePageEnd = breakpoints
+        .filter((point) => point > verticalOffset + 100 && point <= maxPageEnd)
+        .pop();
+      const sliceEnd = safePageEnd || maxPageEnd;
+      const sliceHeight = sliceEnd - verticalOffset;
+      const pageCanvas = document.createElement('canvas');
+      pageCanvas.width = renderedPage.width;
+      pageCanvas.height = sliceHeight;
+      const context = pageCanvas.getContext('2d');
+      if (!context) {
+        throw new Error('Prescription PDF page could not be rendered.');
+      }
+      context.drawImage(
+        renderedPage,
+        0,
+        verticalOffset,
+        renderedPage.width,
+        sliceHeight,
+        0,
+        0,
+        renderedPage.width,
+        sliceHeight
+      );
+
+      if (verticalOffset > 0) doc.addPage();
+      const imageHeight = sliceHeight / pixelsPerUnit;
+      doc.addImage(
+        pageCanvas.toDataURL('image/png'),
+        'PNG',
+        margin,
+        margin,
+        printableWidth,
+        imageHeight
+      );
+      verticalOffset = sliceEnd;
+    }
+
+    doc.save(getSafeFileName(prescription.patientName, prescription.id));
+  } finally {
+    container.remove();
+  }
 }
-

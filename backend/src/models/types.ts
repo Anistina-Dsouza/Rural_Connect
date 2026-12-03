@@ -85,6 +85,12 @@ export interface IPrescription {
   doctorCouncil: string;
   doctorSignatureDate: string;
   diagnosis: string;
+  localizedContent?: Partial<Record<Language, {
+    diagnosis?: string;
+    symptoms?: string[];
+    generalAdvice?: string;
+    medicineInstructions?: Record<string, string>;
+  }>>;
   symptoms: string[];
   medicines: IPrescriptionMedicine[];
   generalAdvice: string;

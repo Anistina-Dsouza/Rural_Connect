@@ -12,7 +12,7 @@
       "phoneNumber": "1234567890",
       "preferredLanguage": "hi",
       "role": "PATIENT",
-      "updatedAt": "2026-11-19T09:23:48.662Z"
+      "updatedAt": "2026-12-02T17:41:52.363Z"
     },
     "9876543210": {
       "_id": "6afc4b98cf418befa6414df6",
@@ -26,7 +26,7 @@
       "phoneNumber": "9876543210",
       "preferredLanguage": "hi",
       "role": "PATIENT",
-      "updatedAt": "2026-11-18T08:48:04.496Z"
+      "updatedAt": "2026-11-20T09:02:26.718Z"
     },
     "usr-patient-1": {
       "_id": "6afc4b98cf418befa6414df6",
@@ -40,7 +40,7 @@
       "phoneNumber": "9876543210",
       "preferredLanguage": "hi",
       "role": "PATIENT",
-      "updatedAt": "2026-11-18T08:48:04.496Z"
+      "updatedAt": "2026-11-20T09:02:26.718Z"
     },
     "doctor@ruralcare.gov.in": {
       "doctorDetails": {
@@ -63,7 +63,7 @@
       "phoneNumber": "9822334455",
       "preferredLanguage": "en",
       "role": "DOCTOR",
-      "updatedAt": "2026-11-19T09:24:09.681Z"
+      "updatedAt": "2026-12-02T17:58:42.379Z"
     },
     "NMC/MCI-2018-84729": {
       "id": "usr-doc-1",
@@ -106,7 +106,7 @@
       "phoneNumber": "9822334455",
       "preferredLanguage": "en",
       "role": "DOCTOR",
-      "updatedAt": "2026-11-19T09:24:09.681Z"
+      "updatedAt": "2026-12-02T17:58:42.379Z"
     },
     "9811223344": {
       "_id": "6afc4b98cf418befa6414df8",
@@ -200,7 +200,7 @@
       "phoneNumber": "9822334455",
       "preferredLanguage": "en",
       "role": "DOCTOR",
-      "updatedAt": "2026-11-19T09:24:09.681Z"
+      "updatedAt": "2026-12-02T17:58:42.379Z"
     },
     "9800112233": {
       "_id": "6afc4b98cf418befa6414df9",
@@ -228,7 +228,7 @@
       "phoneNumber": "1234567890",
       "preferredLanguage": "hi",
       "role": "PATIENT",
-      "updatedAt": "2026-11-19T09:23:48.662Z"
+      "updatedAt": "2026-12-02T17:41:52.363Z"
     }
   },
   "profiles": {
@@ -246,6 +246,20 @@
         ],
         "currentMedications": [],
         "avatar": "👩🏽"
+      },
+      {
+        "id": "prof-1796233671984",
+        "userId": "1234567890",
+        "name": "deep",
+        "relation": "Child",
+        "age": 18,
+        "gender": "Male",
+        "isPregnant": false,
+        "chronicConditions": [
+          "none"
+        ],
+        "currentMedications": [],
+        "avatar": "👶🏽"
       }
     ],
     "9876543210": [
@@ -517,6 +531,1183 @@
       "startedAt": "2026-11-19T09:39:53.282Z",
       "endedAt": "2026-11-19T09:41:32.401Z",
       "prescriptionId": "RC-2026-36865"
+    },
+    "CONS-391862": {
+      "_id": "6afec4affd9e45c1a3cf0388",
+      "id": "CONS-391862",
+      "patientPhoneNumber": "1234567890",
+      "patientProfile": {
+        "id": "prof-1",
+        "userId": "1234567890",
+        "name": "सुनीता देवी (Sunita Devi)",
+        "relation": "Self",
+        "age": 34,
+        "gender": "Female",
+        "isPregnant": false,
+        "chronicConditions": [
+          "None"
+        ],
+        "currentMedications": [],
+        "avatar": "👩🏽"
+      },
+      "doctor": {
+        "_id": "6afd6743b1f4e1819749f126",
+        "id": "doc-1",
+        "__v": 0,
+        "avatar": "https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=300&auto=format&fit=crop&q=80",
+        "councilName": "Gujarat Medical Council / NMC India",
+        "createdAt": "2026-11-18T08:52:18.772Z",
+        "experienceYears": 14,
+        "isAvailable": true,
+        "languages": [
+          "Hindi",
+          "Gujarati",
+          "English"
+        ],
+        "name": "रमेश पटेल (Dr. Ramesh Patel)",
+        "rating": 4.9,
+        "registrationNumber": "NMC/MCI-2018-84729",
+        "specialization": "General Physician & Telehealth Specialist",
+        "updatedAt": "2026-11-18T08:52:18.772Z"
+      },
+      "status": "COMPLETED",
+      "triageSummary": {
+        "triageLevel": "CONSULT_SOON",
+        "confidenceScore": 0.98,
+        "isAmbiguous": false,
+        "matchedRedFlags": [],
+        "emergencyAction": "",
+        "primaryComplaint": "Cough & Sore Throat",
+        "structuredDetails": {
+          "age": 34,
+          "sex": "Female",
+          "pregnancy": true,
+          "duration": "2 to 3 days",
+          "severity": "Moderate",
+          "chronicConditions": [],
+          "currentMedicines": []
+        },
+        "approvedInterimAdvice": [
+          "Inhale plain water steam for 5 minutes twice daily. Gargle with warm salt water (1/2 teaspoon salt in 1 glass of warm water) to soothe throat irritation.",
+          "Rest in a well-ventilated room. Stay hydrated by sipping clean boiled water, coconut water, or light soups."
+        ],
+        "warningSignsToWatch": [
+          "Onset of breathing difficulty or chest heaviness",
+          "High fever persisting beyond 3 days or accompanied by stiff neck",
+          "Inability to retain any liquids / severe dehydration (dry mouth, sunken eyes)",
+          "Extreme drowsiness, confusion, or inability to wake up"
+        ],
+        "doctorCaseSummary": {
+          "chiefComplaint": "Cough & Sore Throat",
+          "timeline": "2 to 3 days",
+          "patientProfile": "Name: सुनीता देवी (Sunita Devi), Age: 34, Sex: Female, Pregnant (High Risk)",
+          "answersGiven": {
+            "age": 34,
+            "sex": "Female",
+            "pregnancy": true,
+            "duration": "2 to 3 days",
+            "severity": "Moderate",
+            "chronicConditions": [],
+            "currentMedicines": []
+          },
+          "redFlagCheck": "None identified in triage screening",
+          "triageLevel": "CONSULT_SOON",
+          "clinicalGovernanceNote": "Symptoms duration > 3 days, moderate/severe discomfort, or existing chronic ailment",
+          "recommendedAction": "Doctor teleconsultation indicated for clinical exam & e-prescription"
+        },
+        "disclaimer": "Notice: This AI is for triage and interim guidance only. It is NOT a medical diagnosis and never prescribes drugs."
+      },
+      "queuePosition": 1,
+      "estimatedWaitMinutes": 3,
+      "scheduledAt": "2026-11-19T09:43:11.862Z",
+      "bandwidthMode": "ADAPTIVE",
+      "chatMessages": [
+        {
+          "sender": "Dr. रमेश पटेल (Dr. Ramesh Patel)",
+          "text": "Namaste! I am reviewing your AI triage summary. How are you feeling right now?",
+          "time": "03:13 pm",
+          "_id": "6afec4affd9e45c1a3cf0389"
+        }
+      ],
+      "createdAt": "2026-11-19T09:43:11.865Z",
+      "updatedAt": "2026-11-20T06:35:06.524Z",
+      "__v": 0,
+      "startedAt": "2026-11-20T06:33:36.983Z",
+      "endedAt": "2026-11-20T06:35:06.523Z",
+      "prescriptionId": "RC-2026-42200"
+    },
+    "CONS-375466": {
+      "_id": "6affe997fd9e45c1a3cf041b",
+      "id": "CONS-375466",
+      "patientPhoneNumber": "9876543210",
+      "patientProfile": {
+        "id": "prof-1",
+        "userId": "9876543210",
+        "name": "सुनीता देवी (Sunita Devi)",
+        "relation": "Self",
+        "age": 34,
+        "gender": "Female",
+        "isPregnant": false,
+        "chronicConditions": [
+          "None"
+        ],
+        "currentMedications": [],
+        "avatar": "👩🏽"
+      },
+      "doctor": {
+        "_id": "6afd6743b1f4e1819749f126",
+        "id": "doc-1",
+        "__v": 0,
+        "avatar": "https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=300&auto=format&fit=crop&q=80",
+        "councilName": "Gujarat Medical Council / NMC India",
+        "createdAt": "2026-11-18T08:52:18.772Z",
+        "experienceYears": 14,
+        "isAvailable": true,
+        "languages": [
+          "Hindi",
+          "Gujarati",
+          "English"
+        ],
+        "name": "रमेश पटेल (Dr. Ramesh Patel)",
+        "rating": 4.9,
+        "registrationNumber": "NMC/MCI-2018-84729",
+        "specialization": "General Physician & Telehealth Specialist",
+        "updatedAt": "2026-11-18T08:52:18.772Z"
+      },
+      "status": "COMPLETED",
+      "triageSummary": {
+        "triageLevel": "CONSULT_SOON",
+        "confidenceScore": 0.98,
+        "isAmbiguous": false,
+        "matchedRedFlags": [],
+        "emergencyAction": "",
+        "primaryComplaint": "Fever & Body Ache",
+        "structuredDetails": {
+          "age": 34,
+          "sex": "Female",
+          "pregnancy": true,
+          "duration": "5 Din",
+          "severity": "Moderate",
+          "chronicConditions": [],
+          "currentMedicines": []
+        },
+        "approvedInterimAdvice": [
+          "Apply a clean cotton cloth soaked in normal tap water to forehead, neck and arms. Wear light cotton clothing. Do not use ice or cold water.",
+          "Rest in a well-ventilated room. Stay hydrated by sipping clean boiled water, coconut water, or light soups."
+        ],
+        "warningSignsToWatch": [
+          "Onset of breathing difficulty or chest heaviness",
+          "High fever persisting beyond 3 days or accompanied by stiff neck",
+          "Inability to retain any liquids / severe dehydration (dry mouth, sunken eyes)",
+          "Extreme drowsiness, confusion, or inability to wake up"
+        ],
+        "doctorCaseSummary": {
+          "chiefComplaint": "Fever & Body Ache",
+          "timeline": "5 Din",
+          "patientProfile": "Name: सुनीता देवी (Sunita Devi), Age: 34, Sex: Female, Pregnant (High Risk)",
+          "answersGiven": {
+            "age": 34,
+            "sex": "Female",
+            "pregnancy": true,
+            "duration": "5 Din",
+            "severity": "Moderate",
+            "chronicConditions": [],
+            "currentMedicines": []
+          },
+          "redFlagCheck": "None identified in triage screening",
+          "triageLevel": "CONSULT_SOON",
+          "clinicalGovernanceNote": "Symptoms duration > 3 days, moderate/severe discomfort, or existing chronic ailment",
+          "recommendedAction": "Doctor teleconsultation indicated for clinical exam & e-prescription"
+        },
+        "disclaimer": "Notice: This AI is for triage and interim guidance only. It is NOT a medical diagnosis and never prescribes drugs."
+      },
+      "queuePosition": 2,
+      "estimatedWaitMinutes": 6,
+      "scheduledAt": "2026-11-20T06:32:55.466Z",
+      "bandwidthMode": "ADAPTIVE",
+      "chatMessages": [
+        {
+          "sender": "Dr. रमेश पटेल (Dr. Ramesh Patel)",
+          "text": "Namaste! I am reviewing your AI triage summary. How are you feeling right now?",
+          "time": "12:02 pm",
+          "_id": "6affe997fd9e45c1a3cf041c"
+        }
+      ],
+      "createdAt": "2026-11-20T06:32:55.512Z",
+      "updatedAt": "2026-11-20T06:34:44.230Z",
+      "__v": 0,
+      "startedAt": "2026-11-20T06:34:03.682Z",
+      "endedAt": "2026-11-20T06:34:44.230Z"
+    },
+    "CONS-562523": {
+      "_id": "6affea52fd9e45c1a3cf0473",
+      "id": "CONS-562523",
+      "patientPhoneNumber": "9876543210",
+      "patientProfile": {
+        "id": "prof-1",
+        "userId": "9876543210",
+        "name": "सुनीता देवी (Sunita Devi)",
+        "relation": "Self",
+        "age": 34,
+        "gender": "Female",
+        "isPregnant": false,
+        "chronicConditions": [
+          "None"
+        ],
+        "currentMedications": [],
+        "avatar": "👩🏽"
+      },
+      "doctor": {
+        "_id": "6afd6743b1f4e1819749f126",
+        "id": "doc-1",
+        "__v": 0,
+        "avatar": "https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=300&auto=format&fit=crop&q=80",
+        "councilName": "Gujarat Medical Council / NMC India",
+        "createdAt": "2026-11-18T08:52:18.772Z",
+        "experienceYears": 14,
+        "isAvailable": true,
+        "languages": [
+          "Hindi",
+          "Gujarati",
+          "English"
+        ],
+        "name": "रमेश पटेल (Dr. Ramesh Patel)",
+        "rating": 4.9,
+        "registrationNumber": "NMC/MCI-2018-84729",
+        "specialization": "General Physician & Telehealth Specialist",
+        "updatedAt": "2026-11-18T08:52:18.772Z"
+      },
+      "status": "COMPLETED",
+      "triageSummary": {
+        "triageLevel": "CONSULT_SOON",
+        "confidenceScore": 0.98,
+        "isAmbiguous": false,
+        "matchedRedFlags": [],
+        "emergencyAction": "",
+        "primaryComplaint": "Fever & Body Ache",
+        "structuredDetails": {
+          "age": 34,
+          "sex": "Female",
+          "pregnancy": true,
+          "duration": "5 Din",
+          "severity": "Moderate",
+          "chronicConditions": [],
+          "currentMedicines": []
+        },
+        "approvedInterimAdvice": [
+          "Apply a clean cotton cloth soaked in normal tap water to forehead, neck and arms. Wear light cotton clothing. Do not use ice or cold water.",
+          "Rest in a well-ventilated room. Stay hydrated by sipping clean boiled water, coconut water, or light soups."
+        ],
+        "warningSignsToWatch": [
+          "Onset of breathing difficulty or chest heaviness",
+          "High fever persisting beyond 3 days or accompanied by stiff neck",
+          "Inability to retain any liquids / severe dehydration (dry mouth, sunken eyes)",
+          "Extreme drowsiness, confusion, or inability to wake up"
+        ],
+        "doctorCaseSummary": {
+          "chiefComplaint": "Fever & Body Ache",
+          "timeline": "5 Din",
+          "patientProfile": "Name: सुनीता देवी (Sunita Devi), Age: 34, Sex: Female, Pregnant (High Risk)",
+          "answersGiven": {
+            "age": 34,
+            "sex": "Female",
+            "pregnancy": true,
+            "duration": "5 Din",
+            "severity": "Moderate",
+            "chronicConditions": [],
+            "currentMedicines": []
+          },
+          "redFlagCheck": "None identified in triage screening",
+          "triageLevel": "CONSULT_SOON",
+          "clinicalGovernanceNote": "Symptoms duration > 3 days, moderate/severe discomfort, or existing chronic ailment",
+          "recommendedAction": "Doctor teleconsultation indicated for clinical exam & e-prescription"
+        },
+        "disclaimer": "Notice: This AI is for triage and interim guidance only. It is NOT a medical diagnosis and never prescribes drugs."
+      },
+      "queuePosition": 1,
+      "estimatedWaitMinutes": 3,
+      "scheduledAt": "2026-11-20T06:36:02.523Z",
+      "bandwidthMode": "ADAPTIVE",
+      "chatMessages": [
+        {
+          "sender": "Dr. रमेश पटेल (Dr. Ramesh Patel)",
+          "text": "Namaste! I am reviewing your AI triage summary. How are you feeling right now?",
+          "time": "12:06 pm",
+          "_id": "6affea52fd9e45c1a3cf0474"
+        }
+      ],
+      "createdAt": "2026-11-20T06:36:02.530Z",
+      "updatedAt": "2026-11-20T06:36:43.157Z",
+      "__v": 0,
+      "startedAt": "2026-11-20T06:36:21.295Z",
+      "endedAt": "2026-11-20T06:36:43.157Z"
+    },
+    "CONS-333569": {
+      "_id": "6b000c95fd9e45c1a3cf0539",
+      "id": "CONS-333569",
+      "patientPhoneNumber": "9876543210",
+      "patientProfile": {
+        "id": "prof-1",
+        "userId": "9876543210",
+        "name": "सुनीता देवी (Sunita Devi)",
+        "relation": "Self",
+        "age": 34,
+        "gender": "Female",
+        "isPregnant": false,
+        "chronicConditions": [
+          "None"
+        ],
+        "currentMedications": [],
+        "avatar": "👩🏽"
+      },
+      "doctor": {
+        "_id": "6afd6743b1f4e1819749f126",
+        "id": "doc-1",
+        "__v": 0,
+        "avatar": "https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=300&auto=format&fit=crop&q=80",
+        "councilName": "Gujarat Medical Council / NMC India",
+        "createdAt": "2026-11-18T08:52:18.772Z",
+        "experienceYears": 14,
+        "isAvailable": true,
+        "languages": [
+          "Hindi",
+          "Gujarati",
+          "English"
+        ],
+        "name": "रमेश पटेल (Dr. Ramesh Patel)",
+        "rating": 4.9,
+        "registrationNumber": "NMC/MCI-2018-84729",
+        "specialization": "General Physician & Telehealth Specialist",
+        "updatedAt": "2026-11-18T08:52:18.772Z"
+      },
+      "status": "COMPLETED",
+      "triageSummary": {
+        "triageLevel": "CONSULT_SOON",
+        "confidenceScore": 0.98,
+        "isAmbiguous": false,
+        "matchedRedFlags": [],
+        "emergencyAction": "",
+        "primaryComplaint": "Fever & Body Ache",
+        "structuredDetails": {
+          "age": 34,
+          "sex": "Female",
+          "pregnancy": true,
+          "duration": "2 to 3 days",
+          "severity": "Moderate",
+          "chronicConditions": [],
+          "currentMedicines": []
+        },
+        "approvedInterimAdvice": [
+          "Apply a clean cotton cloth soaked in normal tap water to forehead, neck and arms. Wear light cotton clothing. Do not use ice or cold water.",
+          "Rest in a well-ventilated room. Stay hydrated by sipping clean boiled water, coconut water, or light soups."
+        ],
+        "warningSignsToWatch": [
+          "Onset of breathing difficulty or chest heaviness",
+          "High fever persisting beyond 3 days or accompanied by stiff neck",
+          "Inability to retain any liquids / severe dehydration (dry mouth, sunken eyes)",
+          "Extreme drowsiness, confusion, or inability to wake up"
+        ],
+        "doctorCaseSummary": {
+          "chiefComplaint": "Fever & Body Ache",
+          "timeline": "2 to 3 days",
+          "patientProfile": "Name: सुनीता देवी (Sunita Devi), Age: 34, Sex: Female, Pregnant (High Risk)",
+          "answersGiven": {
+            "age": 34,
+            "sex": "Female",
+            "pregnancy": true,
+            "duration": "2 to 3 days",
+            "severity": "Moderate",
+            "chronicConditions": [],
+            "currentMedicines": []
+          },
+          "redFlagCheck": "None identified in triage screening",
+          "triageLevel": "CONSULT_SOON",
+          "clinicalGovernanceNote": "Symptoms duration > 3 days, moderate/severe discomfort, or existing chronic ailment",
+          "recommendedAction": "Doctor teleconsultation indicated for clinical exam & e-prescription"
+        },
+        "disclaimer": "Notice: This AI is for triage and interim guidance only. It is NOT a medical diagnosis and never prescribes drugs."
+      },
+      "queuePosition": 1,
+      "estimatedWaitMinutes": 3,
+      "scheduledAt": "2026-11-20T09:02:13.570Z",
+      "bandwidthMode": "ADAPTIVE",
+      "chatMessages": [
+        {
+          "sender": "Dr. रमेश पटेल (Dr. Ramesh Patel)",
+          "text": "Namaste! I am reviewing your AI triage summary. How are you feeling right now?",
+          "time": "02:32 pm",
+          "_id": "6b000c95fd9e45c1a3cf053a"
+        }
+      ],
+      "createdAt": "2026-11-20T09:02:13.622Z",
+      "updatedAt": "2026-11-20T09:04:01.026Z",
+      "__v": 0,
+      "startedAt": "2026-11-20T09:02:44.648Z",
+      "endedAt": "2026-11-20T09:04:01.026Z",
+      "prescriptionId": "RC-2026-94321"
+    },
+    "CONS-480780": {
+      "_id": "6b0ee9d8ac10f4e07e34f476",
+      "id": "CONS-480780",
+      "patientPhoneNumber": "1234567890",
+      "patientProfile": {
+        "id": "prof-1",
+        "userId": "1234567890",
+        "name": "सुनीता देवी (Sunita Devi)",
+        "relation": "Self",
+        "age": 34,
+        "gender": "Female",
+        "isPregnant": false,
+        "chronicConditions": [
+          "None"
+        ],
+        "currentMedications": [],
+        "avatar": "👩🏽"
+      },
+      "doctor": {
+        "_id": "6afd6743b1f4e1819749f126",
+        "id": "doc-1",
+        "__v": 0,
+        "avatar": "https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=300&auto=format&fit=crop&q=80",
+        "councilName": "Gujarat Medical Council / NMC India",
+        "createdAt": "2026-11-18T08:52:18.772Z",
+        "experienceYears": 14,
+        "isAvailable": true,
+        "languages": [
+          "Hindi",
+          "Gujarati",
+          "English"
+        ],
+        "name": "रमेश पटेल (Dr. Ramesh Patel)",
+        "rating": 4.9,
+        "registrationNumber": "NMC/MCI-2018-84729",
+        "specialization": "General Physician & Telehealth Specialist",
+        "updatedAt": "2026-11-18T08:52:18.772Z"
+      },
+      "status": "COMPLETED",
+      "triageSummary": {
+        "triageLevel": "CONSULT_SOON",
+        "confidenceScore": 0.96,
+        "isAmbiguous": false,
+        "matchedRedFlags": [],
+        "emergencyAction": "",
+        "primaryComplaint": "તાવ અને અંગ દુખાવો",
+        "structuredDetails": {
+          "age": 34,
+          "sex": "Female",
+          "pregnancy": true,
+          "duration": "fever aa rha h 5 din se",
+          "severity": "Moderate",
+          "chronicConditions": [
+            "નિયમિત દવા ચાલુ છે"
+          ],
+          "currentMedicines": []
+        },
+        "approvedInterimAdvice": [
+          "સાદા પાણીમાં સુતરાઉ કપડું પલાળી કપાળ અને હાથ પર પોતાં મૂકો. હળવા સુતરાઉ કપડાં પહેરો. બરફનું પાણી વાપરવું નહીં.",
+          "હવાદાર ઓરડામાં આરામ કરો. ઉકાળેલું પાણી, નાળિયેર પાણી કે સૂપ પીને શરીરમાં પાણીનું પ્રમાણ જાળવી રાખો."
+        ],
+        "warningSignsToWatch": [
+          "શ્વાસ લેવામાં તકલીફ થવી અથવા છાતીમાં દબાણ લાગવું",
+          "તાવ 3 દિવસ કરતાં વધુ રહેવો અથવા ગરદન અકડાઈ જવી",
+          "પાણી કે ખોરાક જરાય ન ટકવો અને ખૂબ નબળાઈ લાગવી",
+          "અતિશય સુસ્તી લાગવી કે બેભાન જેવી સ્થિતિ થવી"
+        ],
+        "doctorCaseSummary": {
+          "chiefComplaint": "તાવ અને અંગ દુખાવો",
+          "timeline": "fever aa rha h 5 din se",
+          "vitalsNotes": "Patient: सुनीता देवी (Sunita Devi), Age: 34, Sex: Female, Pregnant (High Risk)",
+          "redFlagCheck": "None identified in triage screening",
+          "recommendedAction": "Doctor teleconsultation indicated for clinical exam & e-prescription"
+        },
+        "disclaimer": "સૂચના: આ AI માત્ર પ્રાથમિક માર્ગદર્શન માટે છે, તબીબી નિદાન નથી. ડૉક્ટર તપાસીને દવા આપશે."
+      },
+      "queuePosition": 1,
+      "estimatedWaitMinutes": 3,
+      "scheduledAt": "2026-12-01T15:38:00.780Z",
+      "bandwidthMode": "ADAPTIVE",
+      "chatMessages": [
+        {
+          "sender": "RuralCare AI",
+          "text": "નમસ્તે सुनीता देवी (Sunita Devi)જી. આપને શું તકલીફ થાય છે? લખીને અથવા માઇક બટન દબાવીને કહો.",
+          "time": "09:07 PM",
+          "_id": "6b0ee9d8ac10f4e07e34f477"
+        },
+        {
+          "sender": "सुनीता देवी (Sunita Devi)",
+          "text": "તાવ અને અંગ દુખાવો",
+          "time": "09:07 PM",
+          "_id": "6b0ee9d8ac10f4e07e34f478"
+        },
+        {
+          "sender": "RuralCare AI",
+          "text": "આ તકલીફ કેટલા સમયથી છે?",
+          "time": "09:07 PM",
+          "_id": "6b0ee9d8ac10f4e07e34f479"
+        },
+        {
+          "sender": "सुनीता देवी (Sunita Devi)",
+          "text": "fever aa rha h 5 din se",
+          "time": "09:07 PM",
+          "_id": "6b0ee9d8ac10f4e07e34f47a"
+        },
+        {
+          "sender": "RuralCare AI",
+          "text": "તકલીફ કેટલી વધારે કે ઓછી છે?",
+          "time": "09:07 PM",
+          "_id": "6b0ee9d8ac10f4e07e34f47b"
+        },
+        {
+          "sender": "सुनीता देवी (Sunita Devi)",
+          "text": "મધ્યમ (Moderate)",
+          "time": "09:07 PM",
+          "_id": "6b0ee9d8ac10f4e07e34f47c"
+        },
+        {
+          "sender": "RuralCare AI",
+          "text": "શું આપને અગાઉથી કોઈ બીમારી (જેમ કે બીપી, ડાયાબિટીસ, દમ) છે અથવા કોઈ નિયમિત દવા લો છો?",
+          "time": "09:07 PM",
+          "_id": "6b0ee9d8ac10f4e07e34f47d"
+        },
+        {
+          "sender": "सुनीता देवी (Sunita Devi)",
+          "text": "નિયમિત દવા ચાલુ છે",
+          "time": "09:07 PM",
+          "_id": "6b0ee9d8ac10f4e07e34f47e"
+        },
+        {
+          "sender": "RuralCare AI",
+          "text": "શું ગર્ભાવસ્થા (Pregnancy) હોવાની કોઈ શક્યતા છે?",
+          "time": "09:07 PM",
+          "_id": "6b0ee9d8ac10f4e07e34f47f"
+        },
+        {
+          "sender": "सुनीता देवी (Sunita Devi)",
+          "text": "ના (Not Pregnant)",
+          "time": "09:07 PM",
+          "_id": "6b0ee9d8ac10f4e07e34f480"
+        },
+        {
+          "sender": "RuralCare AI",
+          "text": "📋 તમારા લક્ષણો માટે ડૉક્ટર સાથે વાત કરવી જરૂરી છે. તમે વિડિઓ કૉલ માટે કતારમાં જોડાઈ શકો છો.",
+          "time": "09:07 PM",
+          "_id": "6b0ee9d8ac10f4e07e34f481"
+        }
+      ],
+      "createdAt": "2026-12-01T15:38:00.796Z",
+      "updatedAt": "2026-12-01T15:39:03.187Z",
+      "__v": 0,
+      "startedAt": "2026-12-01T15:38:12.928Z",
+      "endedAt": "2026-12-01T15:39:03.181Z"
+    },
+    "CONS-059950": {
+      "_id": "6b0eec1b40731b84dbec379d",
+      "id": "CONS-059950",
+      "patientPhoneNumber": "1234567890",
+      "patientProfile": {
+        "id": "prof-1",
+        "userId": "1234567890",
+        "name": "सुनीता देवी (Sunita Devi)",
+        "relation": "Self",
+        "age": 34,
+        "gender": "Female",
+        "isPregnant": false,
+        "chronicConditions": [
+          "None"
+        ],
+        "currentMedications": [],
+        "avatar": "👩🏽"
+      },
+      "doctor": {
+        "_id": "6afd6743b1f4e1819749f126",
+        "id": "doc-1",
+        "__v": 0,
+        "avatar": "https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=300&auto=format&fit=crop&q=80",
+        "councilName": "Gujarat Medical Council / NMC India",
+        "createdAt": "2026-11-18T08:52:18.772Z",
+        "experienceYears": 14,
+        "isAvailable": true,
+        "languages": [
+          "Hindi",
+          "Gujarati",
+          "English"
+        ],
+        "name": "रमेश पटेल (Dr. Ramesh Patel)",
+        "rating": 4.9,
+        "registrationNumber": "NMC/MCI-2018-84729",
+        "specialization": "General Physician & Telehealth Specialist",
+        "updatedAt": "2026-11-18T08:52:18.772Z"
+      },
+      "status": "COMPLETED",
+      "triageSummary": {
+        "triageLevel": "CONSULT_SOON",
+        "confidenceScore": 0.96,
+        "isAmbiguous": false,
+        "matchedRedFlags": [],
+        "emergencyAction": "",
+        "primaryComplaint": "Fever & Body Ache",
+        "structuredDetails": {
+          "age": 34,
+          "sex": "Female",
+          "pregnancy": true,
+          "duration": "2 to 3 days",
+          "severity": "Moderate",
+          "chronicConditions": [],
+          "currentMedicines": []
+        },
+        "approvedInterimAdvice": [
+          "Apply a clean cotton cloth soaked in normal tap water to forehead, neck and arms. Wear light cotton clothing. Do not use ice or cold water.",
+          "Rest in a well-ventilated room. Stay hydrated by sipping clean boiled water, coconut water, or light soups."
+        ],
+        "warningSignsToWatch": [
+          "Onset of breathing difficulty or chest heaviness",
+          "High fever persisting beyond 3 days or accompanied by stiff neck",
+          "Inability to retain any liquids / severe dehydration (dry mouth, sunken eyes)",
+          "Extreme drowsiness, confusion, or inability to wake up"
+        ],
+        "doctorCaseSummary": {
+          "chiefComplaint": "Fever & Body Ache",
+          "timeline": "2 to 3 days",
+          "vitalsNotes": "Patient: सुनीता देवी (Sunita Devi), Age: 34, Sex: Female, Pregnant (High Risk)",
+          "redFlagCheck": "None identified in triage screening",
+          "recommendedAction": "Doctor teleconsultation indicated for clinical exam & e-prescription"
+        },
+        "disclaimer": "Notice: This AI is for triage and interim guidance only. It is NOT a medical diagnosis and never prescribes drugs."
+      },
+      "queuePosition": 1,
+      "estimatedWaitMinutes": 3,
+      "scheduledAt": "2026-12-01T15:47:39.951Z",
+      "bandwidthMode": "ADAPTIVE",
+      "chatMessages": [
+        {
+          "sender": "RuralCare AI",
+          "text": "Hello सुनीता देवी (Sunita Devi). How are you feeling today? Please describe your symptoms or tap the microphone to speak.",
+          "time": "09:17 PM",
+          "_id": "6b0eec1b40731b84dbec379e"
+        },
+        {
+          "sender": "सुनीता देवी (Sunita Devi)",
+          "text": "Fever & Body Ache",
+          "time": "09:17 PM",
+          "_id": "6b0eec1b40731b84dbec379f"
+        },
+        {
+          "sender": "RuralCare AI",
+          "text": "How long have you been experiencing these symptoms?",
+          "time": "09:17 PM",
+          "_id": "6b0eec1b40731b84dbec37a0"
+        },
+        {
+          "sender": "सुनीता देवी (Sunita Devi)",
+          "text": "2 to 3 days",
+          "time": "09:17 PM",
+          "_id": "6b0eec1b40731b84dbec37a1"
+        },
+        {
+          "sender": "RuralCare AI",
+          "text": "How severe is the discomfort?",
+          "time": "09:17 PM",
+          "_id": "6b0eec1b40731b84dbec37a2"
+        },
+        {
+          "sender": "सुनीता देवी (Sunita Devi)",
+          "text": "Moderate (Troublesome)",
+          "time": "09:17 PM",
+          "_id": "6b0eec1b40731b84dbec37a3"
+        },
+        {
+          "sender": "RuralCare AI",
+          "text": "Do you have any chronic conditions (e.g., High BP, Diabetes, Asthma) or are you taking regular medicines?",
+          "time": "09:17 PM",
+          "_id": "6b0eec1b40731b84dbec37a4"
+        },
+        {
+          "sender": "सुनीता देवी (Sunita Devi)",
+          "text": "No Chronic Conditions",
+          "time": "09:17 PM",
+          "_id": "6b0eec1b40731b84dbec37a5"
+        },
+        {
+          "sender": "RuralCare AI",
+          "text": "Is there any possibility of pregnancy?",
+          "time": "09:17 PM",
+          "_id": "6b0eec1b40731b84dbec37a6"
+        },
+        {
+          "sender": "सुनीता देवी (Sunita Devi)",
+          "text": "No, Not Pregnant",
+          "time": "09:17 PM",
+          "_id": "6b0eec1b40731b84dbec37a7"
+        },
+        {
+          "sender": "RuralCare AI",
+          "text": "📋 Doctor Consultation Recommended. Please join the live queue to consult an online physician.",
+          "time": "09:17 PM",
+          "_id": "6b0eec1b40731b84dbec37a8"
+        }
+      ],
+      "createdAt": "2026-12-01T15:47:39.963Z",
+      "updatedAt": "2026-12-01T15:48:46.159Z",
+      "__v": 0,
+      "startedAt": "2026-12-01T15:48:01.824Z",
+      "endedAt": "2026-12-01T15:48:46.159Z",
+      "prescriptionId": "RC-2026-21030"
+    },
+    "CONS-389424": {
+      "_id": "6b1058ad8f509dc3e1211dd2",
+      "id": "CONS-389424",
+      "patientPhoneNumber": "1234567890",
+      "patientProfile": {
+        "id": "prof-1",
+        "userId": "1234567890",
+        "name": "सुनीता देवी (Sunita Devi)",
+        "relation": "Self",
+        "age": 34,
+        "gender": "Female",
+        "isPregnant": false,
+        "chronicConditions": [
+          "None"
+        ],
+        "currentMedications": [],
+        "avatar": "👩🏽"
+      },
+      "doctor": {
+        "_id": "6afd6743b1f4e1819749f126",
+        "id": "doc-1",
+        "__v": 0,
+        "avatar": "https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=300&auto=format&fit=crop&q=80",
+        "councilName": "Gujarat Medical Council / NMC India",
+        "createdAt": "2026-11-18T08:52:18.772Z",
+        "experienceYears": 14,
+        "isAvailable": true,
+        "languages": [
+          "Hindi",
+          "Gujarati",
+          "English"
+        ],
+        "name": "रमेश पटेल (Dr. Ramesh Patel)",
+        "rating": 4.9,
+        "registrationNumber": "NMC/MCI-2018-84729",
+        "specialization": "General Physician & Telehealth Specialist",
+        "updatedAt": "2026-11-18T08:52:18.772Z"
+      },
+      "status": "COMPLETED",
+      "triageSummary": {
+        "triageLevel": "CONSULT_SOON",
+        "confidenceScore": 0.96,
+        "isAmbiguous": false,
+        "matchedRedFlags": [],
+        "emergencyAction": "",
+        "primaryComplaint": "बुखार आ रहा है",
+        "structuredDetails": {
+          "age": 34,
+          "sex": "Female",
+          "pregnancy": false,
+          "duration": "2 से 3 दिन से",
+          "severity": "Moderate",
+          "chronicConditions": [],
+          "currentMedicines": []
+        },
+        "approvedInterimAdvice": [
+          "साधारण नल के पानी में सूती कपड़ा भिगोकर माथे, गर्दन और बांहों पर पट्टियां रखें। हल्के सूती कपड़े पहनें। बर्फ या ठंडे पानी का इस्तेमाल न करें।",
+          "हवादार कमरे में पूरा आराम करें। उबला हुआ पानी, नारियल पानी या पतला सूप पीकर शरीर में पानी की कमी न होने दें।"
+        ],
+        "warningSignsToWatch": [
+          "सांस लेने में अचानक तकलीफ या छाती में भारीपन होना",
+          "बुखार 3 दिन से ज्यादा रहना या गर्दन में अकड़न होना",
+          "पानी या भोजन बिल्कुल न रुकना (अत्यधिक कमजोरी या सूखा गला)",
+          "बहुत ज्यादा सुस्ती या बेहोशी जैसी हालत होना"
+        ],
+        "doctorCaseSummary": {
+          "chiefComplaint": "बुखार आ रहा है",
+          "timeline": "2 से 3 दिन से",
+          "vitalsNotes": "Patient: सुनीता देवी (Sunita Devi), Age: 34, Sex: Female",
+          "redFlagCheck": "None identified in triage screening",
+          "recommendedAction": "Doctor teleconsultation indicated for clinical exam & e-prescription"
+        },
+        "disclaimer": "सूचना: यह एआई केवल प्रारंभिक सलाह और तात्कालिकता बताने के लिए है, यह डॉक्टर का निदान नहीं है। दवा डॉक्टर ही लिखेंगे।"
+      },
+      "queuePosition": 1,
+      "estimatedWaitMinutes": 3,
+      "scheduledAt": "2026-12-02T17:43:09.424Z",
+      "bandwidthMode": "ADAPTIVE",
+      "chatMessages": [
+        {
+          "sender": "RuralCare AI",
+          "text": "नमस्ते सुनीता देवी (Sunita Devi) जी। आपको क्या परेशानी हो रही है? बताएं कि यह शरीर में कहाँ है, कब शुरू हुई और इसके साथ और क्या लक्षण हैं। अपनी बात अपने शब्दों में लिखें या माइक दबाकर बोलें।",
+          "time": "11:11 PM",
+          "_id": "6b1058ad8f509dc3e1211dd3"
+        },
+        {
+          "sender": "सुनीता देवी (Sunita Devi)",
+          "text": "बुखार आ रहा है",
+          "time": "11:12 PM",
+          "_id": "6b1058ad8f509dc3e1211dd4"
+        },
+        {
+          "sender": "RuralCare AI",
+          "text": "यह समस्या आपको कितने समय से है?",
+          "time": "11:12 PM",
+          "_id": "6b1058ad8f509dc3e1211dd5"
+        },
+        {
+          "sender": "सुनीता देवी (Sunita Devi)",
+          "text": "2 से 3 दिन से",
+          "time": "11:12 PM",
+          "_id": "6b1058ad8f509dc3e1211dd6"
+        },
+        {
+          "sender": "RuralCare AI",
+          "text": "यह दर्द या परेशानी कितनी तीव्र है?",
+          "time": "11:12 PM",
+          "_id": "6b1058ad8f509dc3e1211dd7"
+        },
+        {
+          "sender": "सुनीता देवी (Sunita Devi)",
+          "text": "मध्यम परेशानी",
+          "time": "11:12 PM",
+          "_id": "6b1058ad8f509dc3e1211dd8"
+        },
+        {
+          "sender": "RuralCare AI",
+          "text": "क्या आपको पहले से कोई बीमारी (जैसे उच्च रक्तचाप, मधुमेह, दमा) है या आप कोई नियमित दवा ले रहे हैं?",
+          "time": "11:12 PM",
+          "_id": "6b1058ad8f509dc3e1211dd9"
+        },
+        {
+          "sender": "सुनीता देवी (Sunita Devi)",
+          "text": "कोई पुरानी बीमारी नहीं",
+          "time": "11:12 PM",
+          "_id": "6b1058ad8f509dc3e1211dda"
+        },
+        {
+          "sender": "RuralCare AI",
+          "text": "क्या गर्भावस्था की कोई संभावना है?",
+          "time": "11:12 PM",
+          "_id": "6b1058ad8f509dc3e1211ddb"
+        },
+        {
+          "sender": "सुनीता देवी (Sunita Devi)",
+          "text": "नहीं",
+          "time": "11:13 PM",
+          "_id": "6b1058ad8f509dc3e1211ddc"
+        },
+        {
+          "sender": "RuralCare AI",
+          "text": "📋 आपके लक्षणों की जांच डॉक्टर द्वारा वीडियो कॉल पर होनी चाहिए। आप अभी डॉक्टर की कतार में जुड़ सकते हैं।",
+          "time": "11:13 PM",
+          "_id": "6b1058ad8f509dc3e1211ddd"
+        }
+      ],
+      "createdAt": "2026-12-02T17:43:09.468Z",
+      "updatedAt": "2026-12-02T17:44:39.355Z",
+      "__v": 0,
+      "startedAt": "2026-12-02T17:43:37.714Z",
+      "endedAt": "2026-12-02T17:44:39.355Z",
+      "prescriptionId": "RC-2026-26107"
+    },
+    "CONS-400538": {
+      "_id": "6b105ca0a3669cc80f12d506",
+      "id": "CONS-400538",
+      "patientPhoneNumber": "1234567890",
+      "patientProfile": {
+        "id": "prof-1",
+        "userId": "1234567890",
+        "name": "सुनीता देवी (Sunita Devi)",
+        "relation": "Self",
+        "age": 34,
+        "gender": "Female",
+        "isPregnant": false,
+        "chronicConditions": [
+          "None"
+        ],
+        "currentMedications": [],
+        "avatar": "👩🏽"
+      },
+      "doctor": {
+        "_id": "6afd6743b1f4e1819749f126",
+        "id": "doc-1",
+        "__v": 0,
+        "avatar": "https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=300&auto=format&fit=crop&q=80",
+        "councilName": "Gujarat Medical Council / NMC India",
+        "createdAt": "2026-11-18T08:52:18.772Z",
+        "experienceYears": 14,
+        "isAvailable": true,
+        "languages": [
+          "Hindi",
+          "Gujarati",
+          "English"
+        ],
+        "name": "रमेश पटेल (Dr. Ramesh Patel)",
+        "rating": 4.9,
+        "registrationNumber": "NMC/MCI-2018-84729",
+        "specialization": "General Physician & Telehealth Specialist",
+        "updatedAt": "2026-11-18T08:52:18.772Z"
+      },
+      "status": "COMPLETED",
+      "triageSummary": {
+        "triageLevel": "CONSULT_SOON",
+        "confidenceScore": 0.96,
+        "isAmbiguous": false,
+        "matchedRedFlags": [],
+        "emergencyAction": "",
+        "primaryComplaint": "बुखार आ रहा है",
+        "structuredDetails": {
+          "age": 34,
+          "sex": "Female",
+          "pregnancy": false,
+          "duration": "2 से 3 दिन से",
+          "severity": "Moderate",
+          "chronicConditions": [],
+          "currentMedicines": []
+        },
+        "approvedInterimAdvice": [
+          "साधारण नल के पानी में सूती कपड़ा भिगोकर माथे, गर्दन और बांहों पर पट्टियां रखें। हल्के सूती कपड़े पहनें। बर्फ या ठंडे पानी का इस्तेमाल न करें।",
+          "हवादार कमरे में पूरा आराम करें। उबला हुआ पानी, नारियल पानी या पतला सूप पीकर शरीर में पानी की कमी न होने दें।"
+        ],
+        "warningSignsToWatch": [
+          "सांस लेने में अचानक तकलीफ या छाती में भारीपन होना",
+          "बुखार 3 दिन से ज्यादा रहना या गर्दन में अकड़न होना",
+          "पानी या भोजन बिल्कुल न रुकना (अत्यधिक कमजोरी या सूखा गला)",
+          "बहुत ज्यादा सुस्ती या बेहोशी जैसी हालत होना"
+        ],
+        "doctorCaseSummary": {
+          "chiefComplaint": "बुखार आ रहा है",
+          "timeline": "2 से 3 दिन से",
+          "vitalsNotes": "Patient: सुनीता देवी (Sunita Devi), Age: 34, Sex: Female",
+          "redFlagCheck": "None identified in triage screening",
+          "recommendedAction": "Doctor teleconsultation indicated for clinical exam & e-prescription"
+        },
+        "disclaimer": "सूचना: यह एआई केवल प्रारंभिक सलाह और तात्कालिकता बताने के लिए है, यह डॉक्टर का निदान नहीं है। दवा डॉक्टर ही लिखेंगे।"
+      },
+      "queuePosition": 1,
+      "estimatedWaitMinutes": 3,
+      "scheduledAt": "2026-12-02T18:00:00.538Z",
+      "bandwidthMode": "ADAPTIVE",
+      "chatMessages": [
+        {
+          "sender": "RuralCare AI",
+          "text": "नमस्ते सुनीता देवी (Sunita Devi) जी। आपको क्या परेशानी हो रही है? बताएं कि यह शरीर में कहाँ है, कब शुरू हुई और इसके साथ और क्या लक्षण हैं। अपनी बात अपने शब्दों में लिखें या माइक दबाकर बोलें।",
+          "time": "11:29 PM",
+          "_id": "6b105ca0a3669cc80f12d507"
+        },
+        {
+          "sender": "सुनीता देवी (Sunita Devi)",
+          "text": "बुखार आ रहा है",
+          "time": "11:29 PM",
+          "_id": "6b105ca0a3669cc80f12d508"
+        },
+        {
+          "sender": "RuralCare AI",
+          "text": "यह समस्या आपको कितने समय से है?",
+          "time": "11:29 PM",
+          "_id": "6b105ca0a3669cc80f12d509"
+        },
+        {
+          "sender": "सुनीता देवी (Sunita Devi)",
+          "text": "2 से 3 दिन से",
+          "time": "11:29 PM",
+          "_id": "6b105ca0a3669cc80f12d50a"
+        },
+        {
+          "sender": "RuralCare AI",
+          "text": "यह दर्द या परेशानी कितनी तीव्र है?",
+          "time": "11:29 PM",
+          "_id": "6b105ca0a3669cc80f12d50b"
+        },
+        {
+          "sender": "सुनीता देवी (Sunita Devi)",
+          "text": "मध्यम परेशानी",
+          "time": "11:29 PM",
+          "_id": "6b105ca0a3669cc80f12d50c"
+        },
+        {
+          "sender": "RuralCare AI",
+          "text": "क्या आपको पहले से कोई बीमारी (जैसे उच्च रक्तचाप, मधुमेह, दमा) है या आप कोई नियमित दवा ले रहे हैं?",
+          "time": "11:29 PM",
+          "_id": "6b105ca0a3669cc80f12d50d"
+        },
+        {
+          "sender": "सुनीता देवी (Sunita Devi)",
+          "text": "कोई पुरानी बीमारी नहीं",
+          "time": "11:29 PM",
+          "_id": "6b105ca0a3669cc80f12d50e"
+        },
+        {
+          "sender": "RuralCare AI",
+          "text": "क्या गर्भावस्था की कोई संभावना है?",
+          "time": "11:29 PM",
+          "_id": "6b105ca0a3669cc80f12d50f"
+        },
+        {
+          "sender": "सुनीता देवी (Sunita Devi)",
+          "text": "नहीं",
+          "time": "11:29 PM",
+          "_id": "6b105ca0a3669cc80f12d510"
+        },
+        {
+          "sender": "RuralCare AI",
+          "text": "📋 आपके लक्षणों की जांच डॉक्टर द्वारा वीडियो कॉल पर होनी चाहिए। आप अभी डॉक्टर की कतार में जुड़ सकते हैं।",
+          "time": "11:29 PM",
+          "_id": "6b105ca0a3669cc80f12d511"
+        }
+      ],
+      "createdAt": "2026-12-02T18:00:00.576Z",
+      "updatedAt": "2026-12-02T18:01:01.889Z",
+      "__v": 0,
+      "startedAt": "2026-12-02T18:00:13.539Z",
+      "endedAt": "2026-12-02T18:01:01.889Z",
+      "prescriptionId": "RC-2026-99715"
+    },
+    "CONS-390976": {
+      "_id": "6b1127b68ce9a46d7b25fde8",
+      "id": "CONS-390976",
+      "patientPhoneNumber": "1234567890",
+      "patientProfile": {
+        "id": "prof-1",
+        "userId": "1234567890",
+        "name": "सुनीता देवी (Sunita Devi)",
+        "relation": "Self",
+        "age": 34,
+        "gender": "Female",
+        "isPregnant": false,
+        "chronicConditions": [
+          "None"
+        ],
+        "currentMedications": [],
+        "avatar": "👩🏽"
+      },
+      "doctor": {
+        "_id": "6afd6743b1f4e1819749f126",
+        "id": "doc-1",
+        "__v": 0,
+        "avatar": "https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=300&auto=format&fit=crop&q=80",
+        "councilName": "Gujarat Medical Council / NMC India",
+        "createdAt": "2026-11-18T08:52:18.772Z",
+        "experienceYears": 14,
+        "isAvailable": true,
+        "languages": [
+          "Hindi",
+          "Gujarati",
+          "English"
+        ],
+        "name": "रमेश पटेल (Dr. Ramesh Patel)",
+        "rating": 4.9,
+        "registrationNumber": "NMC/MCI-2018-84729",
+        "specialization": "General Physician & Telehealth Specialist",
+        "updatedAt": "2026-11-18T08:52:18.772Z"
+      },
+      "status": "QUEUED",
+      "triageSummary": {
+        "triageLevel": "CONSULT_SOON",
+        "confidenceScore": 0.96,
+        "isAmbiguous": false,
+        "matchedRedFlags": [],
+        "emergencyAction": "",
+        "primaryComplaint": "बुखार है",
+        "structuredDetails": {
+          "age": 34,
+          "sex": "Female",
+          "pregnancy": false,
+          "duration": "2 से 3 दिन से",
+          "severity": "Moderate",
+          "chronicConditions": [],
+          "currentMedicines": []
+        },
+        "approvedInterimAdvice": [
+          "साधारण नल के पानी में सूती कपड़ा भिगोकर माथे, गर्दन और बांहों पर पट्टियां रखें। हल्के सूती कपड़े पहनें। बर्फ या ठंडे पानी का इस्तेमाल न करें।",
+          "हवादार कमरे में पूरा आराम करें। उबला हुआ पानी, नारियल पानी या पतला सूप पीकर शरीर में पानी की कमी न होने दें।"
+        ],
+        "warningSignsToWatch": [
+          "सांस लेने में अचानक तकलीफ या छाती में भारीपन होना",
+          "बुखार 3 दिन से ज्यादा रहना या गर्दन में अकड़न होना",
+          "पानी या भोजन बिल्कुल न रुकना (अत्यधिक कमजोरी या सूखा गला)",
+          "बहुत ज्यादा सुस्ती या बेहोशी जैसी हालत होना"
+        ],
+        "doctorCaseSummary": {
+          "chiefComplaint": "बुखार है",
+          "timeline": "2 से 3 दिन से",
+          "vitalsNotes": "Patient: सुनीता देवी (Sunita Devi), Age: 34, Sex: Female",
+          "redFlagCheck": "None identified in triage screening",
+          "recommendedAction": "Doctor teleconsultation indicated for clinical exam & e-prescription"
+        },
+        "disclaimer": "सूचना: यह एआई केवल प्रारंभिक सलाह और तात्कालिकता बताने के लिए है, यह डॉक्टर का निदान नहीं है। दवा डॉक्टर ही लिखेंगे।"
+      },
+      "queuePosition": 1,
+      "estimatedWaitMinutes": 3,
+      "scheduledAt": "2026-12-03T08:26:30.977Z",
+      "bandwidthMode": "ADAPTIVE",
+      "chatMessages": [
+        {
+          "sender": "RuralCare AI",
+          "text": "नमस्ते सुनीता देवी (Sunita Devi) जी। आपको क्या परेशानी हो रही है? बताएं कि यह शरीर में कहाँ है, कब शुरू हुई और इसके साथ और क्या लक्षण हैं। अपनी बात अपने शब्दों में लिखें या माइक दबाकर बोलें।",
+          "time": "01:55 PM",
+          "_id": "6b1127b68ce9a46d7b25fde9"
+        },
+        {
+          "sender": "सुनीता देवी (Sunita Devi)",
+          "text": "बुखार है",
+          "time": "01:56 PM",
+          "_id": "6b1127b68ce9a46d7b25fdea"
+        },
+        {
+          "sender": "RuralCare AI",
+          "text": "यह समस्या आपको कितने समय से है?",
+          "time": "01:56 PM",
+          "_id": "6b1127b68ce9a46d7b25fdeb"
+        },
+        {
+          "sender": "सुनीता देवी (Sunita Devi)",
+          "text": "2 से 3 दिन से",
+          "time": "01:56 PM",
+          "_id": "6b1127b68ce9a46d7b25fdec"
+        },
+        {
+          "sender": "RuralCare AI",
+          "text": "यह दर्द या परेशानी कितनी तीव्र है?",
+          "time": "01:56 PM",
+          "_id": "6b1127b68ce9a46d7b25fded"
+        },
+        {
+          "sender": "सुनीता देवी (Sunita Devi)",
+          "text": "मध्यम परेशानी",
+          "time": "01:56 PM",
+          "_id": "6b1127b68ce9a46d7b25fdee"
+        },
+        {
+          "sender": "RuralCare AI",
+          "text": "क्या आपको पहले से कोई बीमारी (जैसे उच्च रक्तचाप, मधुमेह, दमा) है या आप कोई नियमित दवा ले रहे हैं?",
+          "time": "01:56 PM",
+          "_id": "6b1127b68ce9a46d7b25fdef"
+        },
+        {
+          "sender": "सुनीता देवी (Sunita Devi)",
+          "text": "कोई पुरानी बीमारी नहीं",
+          "time": "01:56 PM",
+          "_id": "6b1127b68ce9a46d7b25fdf0"
+        },
+        {
+          "sender": "RuralCare AI",
+          "text": "क्या गर्भावस्था की कोई संभावना है?",
+          "time": "01:56 PM",
+          "_id": "6b1127b68ce9a46d7b25fdf1"
+        },
+        {
+          "sender": "सुनीता देवी (Sunita Devi)",
+          "text": "नहीं",
+          "time": "01:56 PM",
+          "_id": "6b1127b68ce9a46d7b25fdf2"
+        },
+        {
+          "sender": "RuralCare AI",
+          "text": "📋 आपके लक्षणों की जांच डॉक्टर द्वारा वीडियो कॉल पर होनी चाहिए। आप अभी डॉक्टर की कतार में जुड़ सकते हैं।",
+          "time": "01:56 PM",
+          "_id": "6b1127b68ce9a46d7b25fdf3"
+        }
+      ],
+      "createdAt": "2026-12-03T08:26:31.001Z",
+      "updatedAt": "2026-12-03T08:26:31.001Z",
+      "__v": 0
     }
   },
   "prescriptions": {
@@ -855,6 +2046,7 @@
       "__v": 0
     },
     "RC-2026-36865": {
+      "_id": "6afec441fd9e45c1a3cf035d",
       "id": "RC-2026-36865",
       "consultationId": "CONS-187469",
       "patientName": "सुनीता देवी (Sunita Devi)",
@@ -879,7 +2071,8 @@
           "durationDays": 3,
           "instructionEn": "Take strictly as per medical officer directions.",
           "instructionHi": "Take strictly as per medical officer directions.",
-          "instructionGu": "Take strictly as per medical officer directions."
+          "instructionGu": "Take strictly as per medical officer directions.",
+          "_id": "6afec441fd9e45c1a3cf035e"
         },
         {
           "id": "med_1795081278104",
@@ -890,23 +2083,281 @@
           "durationDays": 3,
           "instructionEn": "Take strictly as per medical officer directions.",
           "instructionHi": "Take strictly as per medical officer directions.",
-          "instructionGu": "Take strictly as per medical officer directions."
+          "instructionGu": "Take strictly as per medical officer directions.",
+          "_id": "6afec441fd9e45c1a3cf035f"
         }
       ],
       "generalAdvice": "स्वच्छ उबला हुआ पानी पिएं, पर्याप्त आराम करें और समय पर दवाएं लें।",
       "followUpDays": 3,
       "verificationQrData": "https://ruralcare.gov.in/verify/RC-2026-36865",
       "isOfflineAvailable": true,
-      "createdAt": "2026-11-19T09:41:21.597Z"
+      "createdAt": "2026-11-19T09:41:21.597Z",
+      "updatedAt": "2026-11-19T09:41:21.597Z",
+      "__v": 0
+    },
+    "RC-2026-42200": {
+      "_id": "6affea1afd9e45c1a3cf0460",
+      "id": "RC-2026-42200",
+      "consultationId": "CONS-391862",
+      "patientName": "सुनीता देवी (Sunita Devi)",
+      "patientAge": 34,
+      "patientGender": "Female",
+      "patientPhone": "1234567890",
+      "doctorName": "रमेश पटेल (Dr. Ramesh Patel)",
+      "doctorRegNo": "NMC/MCI-2018-84729",
+      "doctorCouncil": "Gujarat Medical Council / NMC India",
+      "doctorSignatureDate": "20 Nov 2026",
+      "diagnosis": "Cough & Sore Throat",
+      "symptoms": [
+        "Cough & Sore Throat"
+      ],
+      "medicines": [
+        {
+          "id": "med_1795156493694",
+          "name": "ORS Sachet (1L)",
+          "dosage": "200ml post stool",
+          "frequency": "3 Days",
+          "timing": "After Food",
+          "durationDays": 3,
+          "instructionEn": "Take strictly as per medical officer directions.",
+          "instructionHi": "Take strictly as per medical officer directions.",
+          "instructionGu": "Take strictly as per medical officer directions.",
+          "_id": "6affea1afd9e45c1a3cf0461"
+        },
+        {
+          "id": "med_1795156503525",
+          "name": "ibuprofen",
+          "dosage": "Standard dose • 1-0-1 • 3 days",
+          "frequency": "3 Days",
+          "timing": "After Food",
+          "durationDays": 3,
+          "instructionEn": "Take strictly as per medical officer directions.",
+          "instructionHi": "Take strictly as per medical officer directions.",
+          "instructionGu": "Take strictly as per medical officer directions.",
+          "_id": "6affea1afd9e45c1a3cf0462"
+        }
+      ],
+      "generalAdvice": "Inhale plain water steam for 5 minutes twice daily. Gargle with warm salt water (1/2 teaspoon salt in 1 glass of warm water) to soothe throat irritation.",
+      "followUpDays": 3,
+      "verificationQrData": "https://ruralcare.gov.in/verify/RC-2026-42200",
+      "isOfflineAvailable": true,
+      "createdAt": "2026-11-20T06:35:06.375Z",
+      "updatedAt": "2026-11-20T06:35:06.375Z",
+      "__v": 0
+    },
+    "RC-2026-94321": {
+      "_id": "6b000d00fd9e45c1a3cf0577",
+      "id": "RC-2026-94321",
+      "consultationId": "CONS-333569",
+      "patientName": "सुनीता देवी (Sunita Devi)",
+      "patientAge": 34,
+      "patientGender": "Female",
+      "patientPhone": "9876543210",
+      "doctorName": "रमेश पटेल (Dr. Ramesh Patel)",
+      "doctorRegNo": "NMC/MCI-2018-84729",
+      "doctorCouncil": "Gujarat Medical Council / NMC India",
+      "doctorSignatureDate": "20 Nov 2026",
+      "diagnosis": "Fever & Body Ache",
+      "symptoms": [
+        "Fever & Body Ache"
+      ],
+      "medicines": [
+        {
+          "id": "med_1795165435405",
+          "name": "ORS Sachet (1L)",
+          "dosage": "200ml post stool",
+          "frequency": "3 Days",
+          "timing": "After Food",
+          "durationDays": 3,
+          "instructionEn": "Take strictly as per medical officer directions.",
+          "instructionHi": "Take strictly as per medical officer directions.",
+          "instructionGu": "Take strictly as per medical officer directions.",
+          "_id": "6b000d00fd9e45c1a3cf0578"
+        }
+      ],
+      "generalAdvice": "Apply a clean cotton cloth soaked in normal tap water to forehead, neck and arms. Wear light cotton clothing. Do not use ice or cold water.",
+      "followUpDays": 3,
+      "verificationQrData": "https://ruralcare.gov.in/verify/RC-2026-94321",
+      "isOfflineAvailable": true,
+      "createdAt": "2026-11-20T09:04:00.186Z",
+      "updatedAt": "2026-11-20T09:04:00.186Z",
+      "__v": 0
+    },
+    "RC-2026-21030": {
+      "_id": "6b0eec5140731b84dbec37cd",
+      "id": "RC-2026-21030",
+      "consultationId": "CONS-059950",
+      "patientName": "सुनीता देवी (Sunita Devi)",
+      "patientAge": 34,
+      "patientGender": "Female",
+      "patientPhone": "1234567890",
+      "doctorName": "रमेश पटेल (Dr. Ramesh Patel)",
+      "doctorRegNo": "NMC/MCI-2018-84729",
+      "doctorCouncil": "Gujarat Medical Council / NMC India",
+      "doctorSignatureDate": "01 Dec 2026",
+      "diagnosis": "Fever & Body Ache",
+      "symptoms": [
+        "Fever & Body Ache"
+      ],
+      "medicines": [
+        {
+          "id": "med_1796140005093",
+          "name": "ORS Sachet (1L)",
+          "dosage": "200ml post stool",
+          "frequency": "3 Days",
+          "timing": "After Food",
+          "durationDays": 3,
+          "instructionEn": "Take strictly as per medical officer directions.",
+          "instructionHi": "Take strictly as per medical officer directions.",
+          "instructionGu": "Take strictly as per medical officer directions.",
+          "_id": "6b0eec5140731b84dbec37ce"
+        },
+        {
+          "id": "med_1796140006104",
+          "name": "Domperidone Drops",
+          "dosage": "3 drops SOS",
+          "frequency": "3 Days",
+          "timing": "After Food",
+          "durationDays": 3,
+          "instructionEn": "Take strictly as per medical officer directions.",
+          "instructionHi": "Take strictly as per medical officer directions.",
+          "instructionGu": "Take strictly as per medical officer directions.",
+          "_id": "6b0eec5140731b84dbec37cf"
+        },
+        {
+          "id": "med_1796140007442",
+          "name": "Paracetamol Syr 250mg",
+          "dosage": "5ml SOS",
+          "frequency": "3 Days",
+          "timing": "After Food",
+          "durationDays": 3,
+          "instructionEn": "Take strictly as per medical officer directions.",
+          "instructionHi": "Take strictly as per medical officer directions.",
+          "instructionGu": "Take strictly as per medical officer directions.",
+          "_id": "6b0eec5140731b84dbec37d0"
+        }
+      ],
+      "generalAdvice": "Apply a clean cotton cloth soaked in normal tap water to forehead, neck and arms. Wear light cotton clothing. Do not use ice or cold water.",
+      "followUpDays": 3,
+      "verificationQrData": "https://ruralcare.gov.in/verify/RC-2026-21030",
+      "isOfflineAvailable": true,
+      "createdAt": "2026-12-01T15:48:33.509Z",
+      "updatedAt": "2026-12-01T15:48:33.509Z",
+      "__v": 0
+    },
+    "RC-2026-26107": {
+      "_id": "6b1058f88f509dc3e1211e08",
+      "id": "RC-2026-26107",
+      "consultationId": "CONS-389424",
+      "patientName": "सुनीता देवी (Sunita Devi)",
+      "patientAge": 34,
+      "patientGender": "Female",
+      "patientPhone": "1234567890",
+      "doctorName": "रमेश पटेल (Dr. Ramesh Patel)",
+      "doctorRegNo": "NMC/MCI-2018-84729",
+      "doctorCouncil": "Gujarat Medical Council / NMC India",
+      "doctorSignatureDate": "02 Dec 2026",
+      "diagnosis": "बुखार आ रहा है",
+      "symptoms": [
+        "बुखार आ रहा है"
+      ],
+      "medicines": [
+        {
+          "id": "med_1796233455628",
+          "name": "sdfsdv",
+          "dosage": "Standard dose • 1-0-1 • 3 days",
+          "frequency": "3 Days",
+          "timing": "After Food",
+          "durationDays": 3,
+          "instructionEn": "Take strictly as per medical officer directions.",
+          "instructionHi": "Take strictly as per medical officer directions.",
+          "instructionGu": "Take strictly as per medical officer directions.",
+          "_id": "6b1058f88f509dc3e1211e09"
+        },
+        {
+          "id": "med_1796233457476",
+          "name": "Paracetamol Syr 250mg",
+          "dosage": "5ml SOS",
+          "frequency": "3 Days",
+          "timing": "After Food",
+          "durationDays": 3,
+          "instructionEn": "Take strictly as per medical officer directions.",
+          "instructionHi": "Take strictly as per medical officer directions.",
+          "instructionGu": "Take strictly as per medical officer directions.",
+          "_id": "6b1058f88f509dc3e1211e0a"
+        }
+      ],
+      "generalAdvice": "स्वच्छ उबला हुआ पानी ओ.आर.एस. (ORS) के साथ दें। चावल का मांड (कांजी) और मसला हुआ केला जारी रखें। 24 घंटे तक दूध या तली हुई चीजें न दें।",
+      "followUpDays": 3,
+      "verificationQrData": "https://ruralcare.gov.in/verify/RC-2026-26107",
+      "isOfflineAvailable": true,
+      "createdAt": "2026-12-02T17:44:24.883Z",
+      "updatedAt": "2026-12-02T17:44:24.883Z",
+      "__v": 0
+    },
+    "RC-2026-99715": {
+      "_id": "6b105cd3a3669cc80f12d535",
+      "id": "RC-2026-99715",
+      "consultationId": "CONS-400538",
+      "patientName": "सुनीता देवी (Sunita Devi)",
+      "patientAge": 34,
+      "patientGender": "Female",
+      "patientPhone": "1234567890",
+      "doctorName": "रमेश पटेल (Dr. Ramesh Patel)",
+      "doctorRegNo": "NMC/MCI-2018-84729",
+      "doctorCouncil": "Gujarat Medical Council / NMC India",
+      "doctorSignatureDate": "02 Dec 2026",
+      "diagnosis": "बुखार आ रहा है",
+      "localizedContent": {
+        "hi": {
+          "generalAdvice": "साधारण नल के पानी में सूती कपड़ा भिगोकर माथे, गर्दन और बांहों पर पट्टियां रखें। हल्के सूती कपड़े पहनें। बर्फ या ठंडे पानी का इस्तेमाल न करें।"
+        }
+      },
+      "symptoms": [
+        "बुखार आ रहा है"
+      ],
+      "medicines": [
+        {
+          "id": "med_1796234447178",
+          "name": "ORS Sachet (1L)",
+          "dosage": "200ml post stool",
+          "frequency": "As directed",
+          "timing": "After Food",
+          "durationDays": 3,
+          "instructionEn": "Use 200ml post stool, As directed, for 3 days as directed by your doctor.",
+          "instructionHi": "",
+          "instructionGu": "",
+          "_id": "6b105cd3a3669cc80f12d536"
+        },
+        {
+          "id": "med_1796234448665",
+          "name": "Paracetamol Syr 250mg",
+          "dosage": "5ml SOS",
+          "frequency": "As directed",
+          "timing": "After Food",
+          "durationDays": 3,
+          "instructionEn": "Use 5ml SOS, As directed, for 3 days as directed by your doctor.",
+          "instructionHi": "",
+          "instructionGu": "",
+          "_id": "6b105cd3a3669cc80f12d537"
+        }
+      ],
+      "generalAdvice": "साधारण नल के पानी में सूती कपड़ा भिगोकर माथे, गर्दन और बांहों पर पट्टियां रखें। हल्के सूती कपड़े पहनें। बर्फ या ठंडे पानी का इस्तेमाल न करें।",
+      "followUpDays": 3,
+      "verificationQrData": "https://ruralcare.gov.in/verify/RC-2026-99715",
+      "isOfflineAvailable": true,
+      "createdAt": "2026-12-02T18:00:51.698Z",
+      "updatedAt": "2026-12-02T18:00:51.698Z",
+      "__v": 0
     }
   },
   "auditLogs": [
     {
-      "id": "AUD-7614",
-      "timestamp": "2026-11-19 09:43",
-      "patientPhone": "9876543210",
+      "id": "AUD-9087",
+      "timestamp": "2026-12-03 08:26",
+      "patientPhone": "1234567890",
       "profileName": "सुनीता देवी (Sunita Devi)",
-      "initialComplaint": "Cough & Sore Throat",
+      "initialComplaint": "बुखार है",
       "aiTriageLevel": "CONSULT_SOON",
       "doctorFinalDisposition": "CONSULT_SOON",
       "isConcordant": true,
@@ -935,6 +2386,176 @@
       "reviewedByClinician": false,
       "timestamp": "2026-11-09 11:15",
       "updatedAt": "2026-11-18T08:52:21.285Z"
+    },
+    {
+      "_id": "6afec4ab566e62eaca3fffa0",
+      "id": "AUD-7614",
+      "__v": 0,
+      "aiTriageLevel": "CONSULT_SOON",
+      "clinicalNotes": "Symptoms duration > 3 days, moderate/severe discomfort, or existing chronic ailment",
+      "createdAt": "2026-11-19T09:43:07.615Z",
+      "doctorFinalDisposition": "CONSULT_SOON",
+      "initialComplaint": "Cough & Sore Throat",
+      "isConcordant": true,
+      "patientPhone": "9876543210",
+      "profileName": "सुनीता देवी (Sunita Devi)",
+      "redFlagsDetected": [],
+      "reviewedByClinician": false,
+      "timestamp": "2026-11-19 09:43",
+      "updatedAt": "2026-11-19T09:43:07.615Z"
+    },
+    {
+      "_id": "6affe995566e62eaca401c85",
+      "id": "AUD-3438",
+      "__v": 0,
+      "aiTriageLevel": "CONSULT_SOON",
+      "clinicalNotes": "Symptoms duration > 3 days, moderate/severe discomfort, or existing chronic ailment",
+      "createdAt": "2026-11-20T06:32:53.442Z",
+      "doctorFinalDisposition": "CONSULT_SOON",
+      "initialComplaint": "Fever & Body Ache",
+      "isConcordant": true,
+      "patientPhone": "9876543210",
+      "profileName": "सुनीता देवी (Sunita Devi)",
+      "redFlagsDetected": [],
+      "reviewedByClinician": false,
+      "timestamp": "2026-11-20 06:32",
+      "updatedAt": "2026-11-20T06:32:53.442Z"
+    },
+    {
+      "_id": "6b000c8b566e62eaca408d1f",
+      "id": "AUD-3690",
+      "__v": 0,
+      "aiTriageLevel": "CONSULT_SOON",
+      "clinicalNotes": "Symptoms duration > 3 days, moderate/severe discomfort, or existing chronic ailment",
+      "createdAt": "2026-11-20T09:02:03.706Z",
+      "doctorFinalDisposition": "CONSULT_SOON",
+      "initialComplaint": "Fever & Body Ache",
+      "isConcordant": true,
+      "patientPhone": "9876543210",
+      "profileName": "सुनीता देवी (Sunita Devi)",
+      "redFlagsDetected": [],
+      "reviewedByClinician": false,
+      "timestamp": "2026-11-20 09:02",
+      "updatedAt": "2026-11-20T09:02:03.706Z"
+    },
+    {
+      "_id": "6b000dde566e62eaca408d2d",
+      "id": "AUD-1949",
+      "__v": 0,
+      "aiTriageLevel": "CONSULT_SOON",
+      "clinicalNotes": "Symptoms duration > 3 days, moderate/severe discomfort, or existing chronic ailment",
+      "createdAt": "2026-11-20T09:07:41.954Z",
+      "doctorFinalDisposition": "CONSULT_SOON",
+      "initialComplaint": "તાવ આવે છે",
+      "isConcordant": true,
+      "patientPhone": "9876543210",
+      "profileName": "सुनीता देवी (Sunita Devi)",
+      "redFlagsDetected": [],
+      "reviewedByClinician": false,
+      "timestamp": "2026-11-20 09:07",
+      "updatedAt": "2026-11-20T09:07:41.954Z"
+    },
+    {
+      "_id": "6b0ee959e5a6ec3b5074a587",
+      "id": "AUD-3036",
+      "__v": 0,
+      "aiTriageLevel": "CONSULT_SOON",
+      "clinicalNotes": "Symptoms duration > 3 days, moderate/severe discomfort, or existing chronic ailment",
+      "createdAt": "2026-12-01T15:35:53.038Z",
+      "doctorFinalDisposition": "CONSULT_SOON",
+      "initialComplaint": "તાવ અને અંગ દુખાવો",
+      "isConcordant": true,
+      "patientPhone": "1234567890",
+      "profileName": "सुनीता देवी (Sunita Devi)",
+      "redFlagsDetected": [],
+      "reviewedByClinician": false,
+      "timestamp": "2026-12-01 15:35",
+      "updatedAt": "2026-12-01T15:35:53.038Z"
+    },
+    {
+      "_id": "6b0ee9d2e5a6ec3b5074a597",
+      "id": "AUD-4014",
+      "__v": 0,
+      "aiTriageLevel": "CONSULT_SOON",
+      "clinicalNotes": "Symptoms duration > 3 days, moderate/severe discomfort, or existing chronic ailment",
+      "createdAt": "2026-12-01T15:37:54.020Z",
+      "doctorFinalDisposition": "CONSULT_SOON",
+      "initialComplaint": "તાવ અને અંગ દુખાવો",
+      "isConcordant": true,
+      "patientPhone": "1234567890",
+      "profileName": "सुनीता देवी (Sunita Devi)",
+      "redFlagsDetected": [],
+      "reviewedByClinician": false,
+      "timestamp": "2026-12-01 15:37",
+      "updatedAt": "2026-12-01T15:37:54.020Z"
+    },
+    {
+      "_id": "6b0eec18e5a6ec3b5074a5ce",
+      "id": "AUD-6372",
+      "__v": 0,
+      "aiTriageLevel": "CONSULT_SOON",
+      "clinicalNotes": "Symptoms duration > 3 days, moderate/severe discomfort, or existing chronic ailment",
+      "createdAt": "2026-12-01T15:47:36.385Z",
+      "doctorFinalDisposition": "CONSULT_SOON",
+      "initialComplaint": "Fever & Body Ache",
+      "isConcordant": true,
+      "patientPhone": "1234567890",
+      "profileName": "सुनीता देवी (Sunita Devi)",
+      "redFlagsDetected": [],
+      "reviewedByClinician": false,
+      "timestamp": "2026-12-01 15:47",
+      "updatedAt": "2026-12-01T15:47:36.385Z"
+    },
+    {
+      "_id": "6b1058a8e5a6ec3b5075a093",
+      "id": "AUD-3431",
+      "__v": 0,
+      "aiTriageLevel": "CONSULT_SOON",
+      "clinicalNotes": "Symptoms duration > 3 days, moderate/severe discomfort, or existing chronic ailment",
+      "createdAt": "2026-12-02T17:43:03.435Z",
+      "doctorFinalDisposition": "CONSULT_SOON",
+      "initialComplaint": "बुखार आ रहा है",
+      "isConcordant": true,
+      "patientPhone": "1234567890",
+      "profileName": "सुनीता देवी (Sunita Devi)",
+      "redFlagsDetected": [],
+      "reviewedByClinician": false,
+      "timestamp": "2026-12-02 17:43",
+      "updatedAt": "2026-12-02T17:43:03.435Z"
+    },
+    {
+      "_id": "6b1059e6e5a6ec3b5075a0a7",
+      "id": "AUD-1559",
+      "__v": 0,
+      "aiTriageLevel": "CONSULT_SOON",
+      "clinicalNotes": "Symptoms duration > 3 days, moderate/severe discomfort, or existing chronic ailment",
+      "createdAt": "2026-12-02T17:48:21.566Z",
+      "doctorFinalDisposition": "CONSULT_SOON",
+      "initialComplaint": "बुखार है",
+      "isConcordant": true,
+      "patientPhone": "1234567890",
+      "profileName": "deep",
+      "redFlagsDetected": [],
+      "reviewedByClinician": false,
+      "timestamp": "2026-12-02 17:48",
+      "updatedAt": "2026-12-02T17:48:21.566Z"
+    },
+    {
+      "_id": "6b105c9be5a6ec3b5075a0ca",
+      "id": "AUD-4618",
+      "__v": 0,
+      "aiTriageLevel": "CONSULT_SOON",
+      "clinicalNotes": "Symptoms duration > 3 days, moderate/severe discomfort, or existing chronic ailment",
+      "createdAt": "2026-12-02T17:59:54.622Z",
+      "doctorFinalDisposition": "CONSULT_SOON",
+      "initialComplaint": "बुखार आ रहा है",
+      "isConcordant": true,
+      "patientPhone": "1234567890",
+      "profileName": "सुनीता देवी (Sunita Devi)",
+      "redFlagsDetected": [],
+      "reviewedByClinician": false,
+      "timestamp": "2026-12-02 17:59",
+      "updatedAt": "2026-12-02T17:59:54.622Z"
     }
   ],
   "facilities": [
@@ -966,7 +2587,9 @@
       "updatedAt": "2026-11-18T08:52:21.742Z"
     }
   ],
-  "activeQueue": [],
+  "activeQueue": [
+    "CONS-390976"
+  ],
   "vitals": {
     "9876543210": [
       {
@@ -1032,5 +2655,5 @@
       "updatedAt": "2026-11-18T08:52:20.814Z"
     }
   },
-  "lastSaved": "2026-11-19T09:43:08.127Z"
+  "lastSaved": "2026-12-03T08:26:44.258Z"
 }

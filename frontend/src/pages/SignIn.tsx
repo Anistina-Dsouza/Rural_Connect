@@ -56,7 +56,12 @@ export default function SignIn() {
   const navigate = useNavigate();
   const [step, setStep] = useState<Step>("role");
   const [role, setRole] = useState<UserRole>("PATIENT");
-  const [lang, setLang] = useState<Lang>("hi");
+  const [lang, setLang] = useState<Lang>(() => {
+    const savedLanguage = localStorage.getItem("ruralcare_session_lang");
+    return savedLanguage === "en" || savedLanguage === "hi" || savedLanguage === "gu"
+      ? savedLanguage
+      : "hi";
+  });
   const [phone, setPhone] = useState("");
   const [regNumber, setRegNumber] = useState("");
   const [otpDigits, setOtpDigits] = useState(["", "", "", "", "", ""]);

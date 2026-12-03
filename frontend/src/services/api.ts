@@ -155,15 +155,82 @@ export const ApiService = {
     });
   },
 
+  async triageChat(
+    history: Array<{ sender: 'ai' | 'user' | 'system'; text: string }>,
+    userMessage: string,
+    profile: FamilyProfile,
+    language: Language = 'hi',
+    phoneNumber: string = '9876543210'
+  ): Promise<{
+    success: boolean;
+    poweredBy?: 'gemini' | 'rule-engine' | 'safety-guardrail';
+    reply: string;
+    quickReplies: string[];
+    isComplete: boolean;
+    triageResult?: ClinicalTriageResult;
+  }> {
+    return apiRequest('/triage/chat', {
+      method: 'POST',
+      body: JSON.stringify({ history, userMessage, profile, language, phoneNumber }),
+    });
+  },
+
+  async getVoiceStatus(): Promise<{
+    success: boolean;
+    voiceEngine?: string;
+    geminiConfigured: boolean;
+    supportedLanguages: Language[];
+  }> {
+    return apiRequest('/voice/status', { method: 'GET' }, {
+      success: false,
+      voiceEngine: 'web-speech',
+      geminiConfigured: false,
+      supportedLanguages: ['gu', 'hi', 'en']
+    });
+  },
+
+  async transcribeAudio(
+    audioBase64: string,
+    language: Language = 'hi',
+    mimeType: string = 'audio/wav'
+  ): Promise<{
+    success: boolean;
+    fallbackToBrowser?: boolean;
+    provider?: string;
+    transcript?: string;
+    message?: string;
+  }> {
+    return apiRequest('/voice/asr', {
+      method: 'POST',
+      body: JSON.stringify({ audioBase64, language, mimeType }),
+    }, { success: false, fallbackToBrowser: true });
+  },
+
+  async translateVoiceText(
+    text: string,
+    sourceLanguage: Language,
+    targetLanguage: Language
+  ): Promise<{
+    success: boolean;
+    provider?: string;
+    translatedText: string;
+  }> {
+    return apiRequest('/voice/translate', {
+      method: 'POST',
+      body: JSON.stringify({ text, sourceLanguage, targetLanguage }),
+    }, { success: false, translatedText: text });
+  },
+
   async joinQueue(
     patientPhoneNumber: string,
     patientProfile: FamilyProfile,
     triageSummary: ClinicalTriageResult | null,
-    bandwidthMode: string = 'ADAPTIVE'
+    bandwidthMode: string = 'ADAPTIVE',
+    chatMessages?: Array<{ sender: string; text: string; time: string }>
   ): Promise<{ success: boolean; consultation?: any; queuePosition?: number; estimatedWaitMinutes?: number; message?: string }> {
     return apiRequest('/queue/join', {
       method: 'POST',
-      body: JSON.stringify({ patientPhoneNumber, patientProfile, triageSummary, bandwidthMode }),
+      body: JSON.stringify({ patientPhoneNumber, patientProfile, triageSummary, bandwidthMode, chatMessages }),
     });
   },
 

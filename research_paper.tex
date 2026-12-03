@@ -1,0 +1,185 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{url}
+\usepackage{hyperref}
+
+\title{RuralCare Connect: Design and Implementation of a Multilingual Rural Telemedicine Platform with Rule-Based Clinical Triage}
+
+\author{
+  \IEEEauthorblockN{Dr. Brajesh Dhiman}
+  \IEEEauthorblockA{
+    Dhirubhai Ambani University\\
+    Gandhinagar, Gujarat
+  }
+  \and
+  \IEEEauthorblockN{Anistina Dsouza}
+  \IEEEauthorblockA{
+    Dhirubhai Ambani University\\
+    Gandhinagar, Gujarat\\
+    Email: 202512081@dau.ac.in
+  }
+  \and
+  \IEEEauthorblockN{Parshwa Jain}
+  \IEEEauthorblockA{
+    Dhirubhai Ambani University\\
+    Gandhinagar, Gujarat\\
+    Email: 202512096@dau.ac.in
+  }
+  \and
+  \IEEEauthorblockN{Deep Soni}
+  \IEEEauthorblockA{
+    Dhirubhai Ambani University\\
+    Gandhinagar, Gujarat\\
+    Email: 202512089@dau.ac.in
+  }
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+RuralCare Connect is a prototype web platform intended to support remote access to clinician-supervised care for rural communities in India. It combines multilingual patient onboarding, deterministic symptom triage, emergency escalation, a consultation queue, browser-based audio/video consultation, electronic prescriptions, and community health worker (ASHA) workflows. The frontend is implemented with React, TypeScript, and Vite; the backend uses Node.js, Express, and MongoDB. Agora RTC is used for live media, with consultation-scoped, time-limited tokens issued by the backend. The triage component is a transparent rules engine based on keyword red flags, a small set of demographic risk rules, and a fixed library of non-pharmacological advice labelled clinician-approved in the project; it is not a machine-learning diagnostic model. This paper describes the system architecture, key workflows, safety-oriented design decisions, and an implementation-level evaluation. The evaluation is limited to software builds and repository test scripts: no patient study, clinical validation, usability study, or production deployment is claimed. The current test suite does not complete successfully, which is reported as a limitation rather than represented as evidence of clinical effectiveness.
+\end{abstract}
+
+\begin{IEEEkeywords}
+telemedicine, rural health, digital health, clinical triage, rule-based systems, video consultation, India
+\end{IEEEkeywords}
+
+\section{Introduction}
+Geographic distance, limited local service availability, and connectivity constraints can complicate access to healthcare. Telemedicine and digital health tools may support communication and coordination, but they do not replace adequately resourced health services or in-person assessment when clinically required. The World Health Organization (WHO) specifically recommends evaluating digital interventions in terms of benefits, harms, acceptability, feasibility, resource use, and equity, and cautions against treating technology as a substitute for functioning health systems \cite{whoDigital2019}.
+
+RuralCare Connect was developed as a full-stack prototype to explore how a single application can connect patients, doctors, and community health workers across several care steps. The platform supports Hindi, Gujarati, and English user-facing content and implements a flow from symptom intake through a clinician consultation, with an emergency route and a prescription/follow-up path. Its design goal is to make the workflow explicit and accessible, not to establish that telemedicine improves health outcomes.
+
+This paper makes three bounded contributions:
+\begin{itemize}
+  \item It documents the architecture and implementation of an integrated rural telemedicine prototype.
+  \item It describes the rule-based triage and safety boundaries, including clinician handoff and emergency escalation.
+  \item It reports the scope and limitations of the available software validation without claiming clinical effectiveness.
+\end{itemize}
+
+\section{Background and Design Context}
+WHO guidance on digital health emphasizes that recommendations should be grounded in evidence and assessed against health-system context, feasibility, and equity \cite{whoDigital2019}. Earlier WHO work on telemedicine also frames telemedicine as a service-delivery approach whose implementation depends on technical and organizational conditions \cite{whoTelemedicine2010}. The rapid digital transformation of care during the COVID-19 period has also been discussed in the medical literature \cite{keesara2020}. These considerations motivate the prototype's low-bandwidth modes, multilingual content, explicit handoff to clinicians, and offline data capture for community health workers.
+
+Prior Indian telemedicine work includes eSanjeevani, a national service whose utilization study analyzed aggregated program data rather than patient-level outcomes \cite{sood2025esanjeevani}. A cross-sectional study of digital health interventions at primary-care facilities in Chandigarh assessed implementation and user response, highlighting that deployment and user experience are empirical questions rather than properties established by feature availability \cite{jat2025digitalhealth}. In contrast, the Manchester Triage System (MTS) has been evaluated prospectively against emergency-care outcomes \cite{zachariasse2017mts}. These works differ substantially in scale, purpose, and evidence. RuralCare Connect is a prototype implementation, not a national service or a validated triage instrument.
+
+Table~\ref{tab:positioning} summarizes this distinction. The comparison is qualitative: it does not assert equivalent populations, workflows, or evaluation methods.
+\begin{table*}[t]
+\caption{Positioning relative to selected telehealth and triage work}
+\label{tab:positioning}
+\centering
+\begin{tabularx}{\textwidth}{@{}l X X X@{}}
+\toprule
+\textbf{System/work} & \textbf{Focus} & \textbf{Reported evidence} & \textbf{Difference from this prototype} \\
+\midrule
+eSanjeevani \cite{sood2025esanjeevani} & National provider-assisted and direct-to-patient telemedicine service & Aggregated utilization patterns at national scale & Deployed service and population-level utilization; this paper reports no deployment or adoption data \\
+Primary-care DHIs in Chandigarh \cite{jat2025digitalhealth} & Implementation status and response of health workers and end users & Cross-sectional facility assessment and interviews & Empirical implementation and user-response evaluation; no equivalent study was conducted here \\
+Manchester Triage System \cite{zachariasse2017mts} & Structured emergency-department triage & Prospective observational validity evaluation & Validated clinical triage protocol; this project's substring rules have no clinical validation \\
+RuralCare Connect & Integrated patient, clinician, and ASHA prototype workflows & Builds, selected software checks, and code-level phrase audit & Implementation report only; no clinical, field, or usability evidence \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+The application is designed with India's telemedicine setting in mind. The national Telemedicine Practice Guidelines describe requirements and responsibilities for registered medical practitioners providing care through telemedicine \cite{indiaTelemedicine2020}. The Digital Personal Data Protection Act, 2023 provides a national legal framework concerning processing of digital personal data \cite{indiaDPDP2023}. This implementation includes consent-oriented UI and account-data operations, but this paper does not assert legal compliance, security certification, or a legal review. Those claims require a separate assessment of the complete deployment, operational practices, and applicable rules.
+
+\section{System Requirements and Scope}
+The prototype organizes its capabilities around the following roles and use cases:
+\begin{itemize}
+  \item \textit{Patient/family}: enter symptoms, select a household profile, review triage guidance, join a queue, consult by video/audio, and view an issued prescription.
+  \item \textit{Doctor}: review queued consultations and triage summaries, join an Agora channel, and issue a prescription associated with the consultation.
+  \item \textit{ASHA worker}: record household vitals and synchronize captured records when connectivity is available.
+\end{itemize}
+
+The application has three explicit triage dispositions: emergency, consult soon, and self-care. The triage result is guidance for routing and clinician review. The UI states that the system does not diagnose or prescribe. Emergency red flags are intended to direct the user toward emergency assistance or facilities rather than keeping the user in the routine teleconsultation flow.
+
+Out of scope are autonomous diagnosis, automated drug recommendation, validated clinical decision support, integration with national health-information exchange services, production-grade identity proofing, and a demonstrated offline-first patient consultation. A software feature that resembles a regulatory or clinical safeguard is not, by itself, evidence that the whole product satisfies a legal or clinical standard.
+
+\section{Architecture}
+RuralCare Connect is organized as a client--API--database system. The React single-page application calls a REST API implemented with Express. Mongoose models represent users, profiles, doctors, consultations, prescriptions, vitals, and related records. MongoDB is the configured persistence layer; the backend also retains a local data-store path for development and fallback scenarios. Consequently, deployment configuration determines the active persistence behavior and must be checked before interpreting a test as a database-backed test.
+
+\begin{table*}[t]
+\caption{Major system components and responsibilities}
+\label{tab:components}
+\centering
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\textbf{Layer} & \textbf{Technology / module} & \textbf{Responsibility} \\
+\midrule
+Patient and doctor UI & React, TypeScript, Vite & Patient intake, role-specific dashboards, queue, call controls, prescription display, language selection \\
+REST API & Node.js, Express & Authentication routes, triage, queue/status transitions, prescription and ASHA endpoints \\
+Persistence & MongoDB, Mongoose & User and profile records, consultation state, prescriptions, and community-health-worker records \\
+Realtime media & Agora RTC Web SDK and token service & Browser media publication/subscription and server-issued, consultation-scoped RTC credentials \\
+Clinical rules & TypeScript triage engine and content library & Keyword red flags, limited risk rules, routing category, and localized interim advice \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+The client does not receive the Agora application certificate. An authenticated participant requests an RTC token for a consultation; the backend checks the consultation state and participant identity, then creates a time-limited token for the consultation's channel. The patient and doctor use distinct participant UIDs. The frontend joins the RTC channel only after consultation status becomes \texttt{IN\_CALL}. This separation reduces exposure of the certificate and avoids attempting to join a call before admission, but it does not replace a broader security review.
+
+\section{Workflow and Implementation}
+\subsection{Patient intake and triage}
+The symptom-intake UI collects structured details, including complaint, duration, severity, age, pregnancy status, chronic conditions, and current medications. The local triage function evaluates configured keyword lists and a limited set of risk conditions. A match to a configured red flag or a high-risk profile selects the emergency category. Otherwise, severity, duration text, or chronic-condition history can select consult-soon; remaining cases receive self-care guidance.
+
+The rules are deterministic and inspect input text using substring matching. They are consequently sensitive to vocabulary, spelling, language variation, and the coverage of the hand-maintained keyword lists. The interface offers English, Hindi, and Gujarati content, but multilingual UI coverage does not demonstrate equivalent triage sensitivity across languages. The repository labels its advice library as clinician-approved, but this study did not independently verify the review process or content provenance. There is no trained model, measured confidence calibration, or clinical dataset evaluation in the reported implementation. Any displayed confidence value should therefore not be interpreted as statistically validated probability.
+
+The configured red-flag groups are cardiac/chest symptoms, severe respiratory distress, stroke/neurological symptoms, major bleeding, obstetric emergencies, infant fever, poisoning/envenomation, and mental-health emergencies. Additional profile rules classify a patient under one year old with non-mild severity as an emergency, and a pregnant profile with severe symptoms as an emergency. In the absence of these conditions, severe or moderate severity, a duration string containing ``week'', ``month'', Hindi ``हफ्ते'' or ``महीने'', or Gujarati ``અઠવાડિયા'', or any chronic condition selects consult-soon; otherwise the result is self-care. The duration check is a text-substring test, not a numeric threshold. Matching lowercases text but does not parse negation, context, transliteration, or Unicode normalization. The \texttt{confidenceScore} is set to the constant 0.95 for every result; it is not calculated, calibrated, or evidence of certainty.
+
+Interim self-care advice is selected from a fixed library. A safety inconsistency is present in the implementation: although the interim advice library is described as non-pharmacological, the cardiac red-flag action text instructs a user to chew 300 mg of aspirin if non-allergic. This instruction is not an interim-advice library entry, but it is medication advice exposed by the product and requires clinician and safety review. A structured handover summary exposes the complaint, timeline, risk flags, and recommended next step to a clinician. These are implementation behaviors, not claims that emergencies will always be correctly detected.
+
+\subsection{Queue and video consultation}
+When a patient joins the queue, the API creates a consultation record containing the patient profile, assigned doctor, triage summary, status, timestamps, and queue metadata. The consultation status transitions from queued to in-call and then to a terminal state such as completed. The waiting-room status check runs every 3.5 s, the video-room status check every 3 s, and the doctor queue refresh every 8 s. Polling is straightforward to implement but can leave state stale until the next interval and produces repeated requests; server-push updates could reduce this delay and idle request traffic but would add connection and reconnection complexity. Patient and doctor clients enter the same Agora channel after the doctor admits the patient. The browser publishes local audio/video tracks and subscribes to remote participant tracks. A text-chat interface is available as an additional communication path.
+
+Bandwidth selection includes adaptive and audio-only modes in the UI and is stored with consultation information. The current repository does not provide network-emulation results or measured bandwidth thresholds; descriptions of low-bandwidth behavior should be treated as application modes, not validated quality-of-service guarantees.
+
+\subsection{Prescription and community health workflows}
+The doctor-facing prescription operation requires an active consultation and associates the resulting prescription with that consultation. Prescription fields include diagnosis, symptoms, medicine schedule, instructions, advice, follow-up interval, and verification metadata. The backend checks medicine names against a configured prohibited-drug list for teleconsultation. This list is a code-level guardrail, not an exhaustive or independently validated legal formulary.
+
+ASHA workflows store household vitals, including systolic and diastolic blood pressure, peripheral oxygen saturation (SpO$_2$), pulse rate, temperature, and optional blood glucose, and support batch synchronization of offline-collected records. These capabilities are intended to support community-level follow-up. The repository does not provide a field deployment or evaluation of synchronization under real intermittent-connectivity conditions.
+
+\section{Safety, Privacy, and Limitations}
+Several implementation choices are safety-oriented: the triage assistant is explicitly non-diagnostic; it does not recommend prescription drugs; emergency indicators route toward escalation; prescription creation is linked to an assigned clinician's active consultation; and the Agora certificate remains server-side. The application also includes consent and account-data controls. Each safeguard has a limited scope and should not be read as proof of end-to-end safety or statutory compliance.
+
+The system handles sensitive health and identity data. A deployment assessment should address authentication and account recovery, authorization on every endpoint, token lifecycle, transport and storage encryption, retention and deletion semantics, auditability, backups, incident response, third-party processor terms, and threat modeling. The current project should not be used with real patient information until such review and required operational controls are completed.
+
+The deterministic triage engine has not been validated against clinician-labeled cases. The paper reports no sensitivity, specificity, calibration, clinical concordance, patient satisfaction, accessibility, latency, or health-outcome results. Keyword matching may miss synonyms, negation, context, or misspellings; false reassurance and unnecessary escalation are both possible. Clinical content and all thresholds require review by qualified clinicians before any real-world use.
+
+\section{Evaluation}
+\subsection{Method}
+Evaluation was limited to code-level review, a purpose-built audit of configured triage phrases, the repository's existing automated test scripts, and frontend/backend build checks. The phrase audit is implemented in \texttt{evaluation/triage\_rule\_audit.ts} and can be run from the repository root with \texttt{node --import ./backend/node\_modules/tsx/dist/loader.mjs evaluation/triage\_rule\_audit.ts}. It passed each selected configured red-flag phrase through the production triage function using a synthetic adult profile with mild severity and no chronic conditions. It checked whether the expected category appeared and the result was emergency. Eight selected phrases were checked per language (English, Hindi, and Gujarati), for 24 checks in total. Five deliberately selected behavior examples additionally examined negation, Latin-script transliteration, and a mixed-script typo observed in the source keyword. These checks are reproducible software-path probes, not clinician-authored vignettes or estimates of clinical sensitivity. No human participants were recruited, no patient records were analyzed, and no prospective or retrospective clinical study was performed.
+
+\subsection{Observed results}
+The phrase audit passed 24/24 configured phrase checks (8/8 per language) and observed all five predeclared edge-case behaviors: negated emergency phrases still triggered emergency; two Latin transliterations were self-care; and the mixed-script typo was self-care. The audit exposed and prompted correction of a mixed-script Gujarati keyword in the source list; its result characterizes the corrected working tree. These observations measure phrase wiring and known rule behavior only. The frontend production build and backend TypeScript build completed successfully in the development environment. The repository test command was also run. Its execution reported passing output for the account/onboarding and triage script sections and the consultation workflow script, but the facilities script emitted failed assertions about facility metadata while still printing a success-style summary. The full command then stopped in the prescription script because the expected seeded pilot prescription was absent. Later test sections were not reached. These outcomes indicate that the test suite requires repair and that its printed summaries cannot be treated as a verified pass rate.
+
+\begin{table}[t]
+\caption{Implementation-level evidence and limits}
+\label{tab:evidence}
+\centering
+\begin{tabularx}{\columnwidth}{@{}l X@{}}
+\toprule
+\textbf{Check} & \textbf{Observed evidence} \\
+\midrule
+Frontend and backend builds & Completed successfully; not a runtime or clinical validation \\
+Configured triage phrase audit & 24/24 phrase paths across three languages; 5/5 selected edge cases; not clinical vignettes or sensitivity \\
+Account and triage scripts & Printed pass summaries in the repository test run; coverage and assertion rigor are unverified \\
+Facility test & Several metadata assertions failed despite a success-style summary \\
+Prescription test & Aborted because a hard-coded seeded prescription was not present \\
+Clinical/user evaluation & Not conducted; no outcome claims are made \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Discussion and Future Work}
+The principal engineering contribution is workflow integration: triage information, queue state, clinician video consultation, prescription records, and ASHA data capture are represented in one application. The use of backend-issued RTC credentials and a consultation state machine provides a clear trust and workflow boundary. Multilingual content and explicit emergency routes address accessibility and escalation as design goals.
+
+Important next steps are to repair the test suite so assertions fail the process reliably; add isolated API and database integration tests; test two authenticated participants joining the same consultation under realistic browser/network conditions; conduct usability and accessibility studies with appropriate consent; and obtain clinician review of triage rules, translations, escalation instructions, and prescription constraints. Any prospective clinical evaluation would require a protocol, appropriate ethics review, validated reference labels, subgroup analysis, and adverse-event monitoring. Security and privacy review should precede use with real patient information.
+
+\section{Conclusion}
+This paper presented RuralCare Connect as an implementation-focused rural telemedicine prototype. The system combines multilingual intake, a deterministic triage rules engine, queue-based clinician handoff, Agora video, prescription workflows, and ASHA vitals synchronization. The implementation is not a clinically validated AI system, and the available test run is incomplete and contains failing assertions. The appropriate conclusion is that an integrated software prototype has been built and its build checks succeed; safety, clinical performance, usability, legal compliance, and effectiveness remain to be established through further engineering and properly governed evaluation.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

@@ -8,7 +8,7 @@ import { AuthRequest } from '../middleware/authMiddleware.js';
 
 // --- FR-4.1: Join Virtual Waiting Room Queue ---
 export const joinQueue = async (req: Request, res: Response) => {
-  const { patientPhoneNumber = '9876543210', patientProfile, triageSummary, bandwidthMode = 'ADAPTIVE' } = req.body;
+  const { patientPhoneNumber = '9876543210', patientProfile, triageSummary, bandwidthMode = 'ADAPTIVE', chatMessages } = req.body;
 
   const consultationId = `CONS-${Date.now().toString().slice(-6)}`;
   const doctor = store.doctors[0]; // Active assigned physician
@@ -18,6 +18,21 @@ export const joinQueue = async (req: Request, res: Response) => {
   const estimatedWait = queuePos * 3;
 
   const profile = patientProfile || (store.profiles.get(patientPhoneNumber) || [])[0];
+
+  const initialChatMessages =
+    Array.isArray(chatMessages) && chatMessages.length > 0
+      ? chatMessages.map((m: any) => ({
+          sender: String(m.sender || 'Patient'),
+          text: String(m.text || ''),
+          time: String(m.time || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))
+        }))
+      : [
+          {
+            sender: `Dr. ${doctor.name}`,
+            text: 'Namaste! I am reviewing your AI triage summary. How are you feeling right now?',
+            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          }
+        ];
 
   const consultation: IConsultation = {
     id: consultationId,
@@ -30,13 +45,7 @@ export const joinQueue = async (req: Request, res: Response) => {
     estimatedWaitMinutes: estimatedWait,
     scheduledAt: new Date().toISOString(),
     bandwidthMode,
-    chatMessages: [
-      {
-        sender: `Dr. ${doctor.name}`,
-        text: 'Namaste! I am reviewing your AI triage summary. How are you feeling right now?',
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      }
-    ]
+    chatMessages: initialChatMessages
   };
 
   if (mongoose.connection.readyState === 1) {

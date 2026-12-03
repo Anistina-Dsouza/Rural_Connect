@@ -1,6 +1,11 @@
 import { Request, Response } from 'express';
 import { store } from '../store.js';
 import { TriageLevel, Language } from '../models/types.js';
+import {
+  isGeminiConfigured,
+  runGeminiTriageChat,
+  GeminiChatTurnMessage
+} from '../services/geminiService.js';
 
 // Clinician-Approved Red Flag Patterns (PRD FR-2.6 & Section 8)
 export const CLINICAL_RED_FLAGS = [
@@ -293,5 +298,466 @@ export const assessTriage = (req: Request, res: Response) => {
       doctorCaseSummary,
       disclaimer
     }
+  });
+};
+
+// Helper: Build structured triage result & persist governance audit log
+function buildFinalTriageResult(params: {
+  complaint: string;
+  duration: string;
+  severity: 'Mild' | 'Moderate' | 'Severe';
+  profile: any;
+  chronicConditions: string[];
+  currentMedicines: string[];
+  lang: Language;
+  phoneNumber: string;
+  overrideTriageLevel?: TriageLevel;
+  overrideConfidence?: number;
+  overrideIsAmbiguous?: boolean;
+  overrideRedFlags?: string[];
+  overrideAdvice?: string[];
+  overrideWarnings?: string[];
+  overrideDoctorSummary?: any;
+}) {
+  const {
+    complaint,
+    duration,
+    severity,
+    profile,
+    chronicConditions,
+    currentMedicines,
+    lang,
+    phoneNumber
+  } = params;
+
+  const redFlagCheck = scanRedFlags(complaint);
+  const combinedRedFlags = Array.from(
+    new Set([...(params.overrideRedFlags || []), ...redFlagCheck.flags])
+  );
+
+  const isHighRiskVulnerable =
+    (profile?.age !== undefined && profile.age < 1 && severity !== 'Mild') ||
+    (profile?.isPregnant && severity === 'Severe');
+
+  const isAmbiguous = params.overrideIsAmbiguous ?? checkUncertaintyOrAmbiguity(complaint);
+
+  let triageLevel: TriageLevel = params.overrideTriageLevel || 'SELF_CARE';
+  let defaultReason = 'AI clinical triage evaluation completed';
+
+  // Deterministic safety floor: never downgrade an emergency or ambiguous input
+  if (combinedRedFlags.length > 0 || isHighRiskVulnerable) {
+    triageLevel = 'EMERGENCY';
+    defaultReason = combinedRedFlags.length > 0
+      ? `Red flag detected: ${combinedRedFlags.join('; ')}`
+      : 'High-risk pediatric or maternal demographic with acute symptoms';
+  } else if (isAmbiguous && triageLevel === 'SELF_CARE') {
+    triageLevel = 'CONSULT_SOON';
+    defaultReason = 'User input was ambiguous/unclear; defaulted to more cautious triage level (FR-2.8)';
+  } else if (!params.overrideTriageLevel) {
+    if (
+      severity === 'Severe' ||
+      severity === 'Moderate' ||
+      (duration && (
+        duration.includes('week') || duration.includes('month') ||
+        duration.includes('हफ्ते') || duration.includes('महीने') ||
+        duration.includes('અઠવાડિયા') || duration.includes('મહિના')
+      )) ||
+      (profile?.chronicConditions && profile.chronicConditions.length > 0 && profile.chronicConditions[0] !== 'None') ||
+      (chronicConditions && chronicConditions.length > 0)
+    ) {
+      triageLevel = 'CONSULT_SOON';
+      defaultReason = 'Symptoms duration > 3 days, moderate/severe discomfort, or existing chronic ailment';
+    }
+  }
+
+  const approvedInterimAdvice =
+    params.overrideAdvice && params.overrideAdvice.length > 0
+      ? params.overrideAdvice
+      : (() => {
+          const fallback: string[] = [];
+          const normalizedComplaint = complaint.toLowerCase();
+          if (normalizedComplaint.includes('fever') || normalizedComplaint.includes('बुखार') || normalizedComplaint.includes('તાવ')) {
+            fallback.push(APPROVED_INTERIM_LIBRARY.FEVER_COOL_SPONGE[lang]);
+            fallback.push(APPROVED_INTERIM_LIBRARY.REST_HYDRATION[lang]);
+          } else if (
+            normalizedComplaint.includes('diarrhea') || normalizedComplaint.includes('loose') ||
+            normalizedComplaint.includes('vomit') || normalizedComplaint.includes('दस्त') ||
+            normalizedComplaint.includes('उल्टी') || normalizedComplaint.includes('ઝાડા')
+          ) {
+            fallback.push(APPROVED_INTERIM_LIBRARY.ORS_PROTOCOL[lang]);
+            fallback.push(APPROVED_INTERIM_LIBRARY.BLAND_DIET[lang]);
+          } else if (
+            normalizedComplaint.includes('cough') || normalizedComplaint.includes('cold') ||
+            normalizedComplaint.includes('throat') || normalizedComplaint.includes('खांसी') ||
+            normalizedComplaint.includes('गले') || normalizedComplaint.includes('ઉધરસ')
+          ) {
+            fallback.push(APPROVED_INTERIM_LIBRARY.STEAM_SALT_GARGLE[lang]);
+            fallback.push(APPROVED_INTERIM_LIBRARY.REST_HYDRATION[lang]);
+          } else {
+            fallback.push(APPROVED_INTERIM_LIBRARY.REST_HYDRATION[lang]);
+            fallback.push(APPROVED_INTERIM_LIBRARY.BLAND_DIET[lang]);
+          }
+          return fallback;
+        })();
+
+  const structuredAnswersGiven = {
+    age: profile?.age || 30,
+    sex: profile?.gender || 'Female',
+    pregnancy: !!profile?.isPregnant,
+    duration: duration || 'Acute (< 3 days)',
+    severity: severity || (isAmbiguous ? 'Unspecified (Cautioned)' : 'Moderate'),
+    chronicConditions: (profile?.chronicConditions || chronicConditions || []).filter((c: string) => c !== 'None'),
+    currentMedicines: profile?.currentMedications || currentMedicines || []
+  };
+
+  const doctorCaseSummary = {
+    chiefComplaint: params.overrideDoctorSummary?.chiefComplaint || complaint,
+    timeline: params.overrideDoctorSummary?.timeline || structuredAnswersGiven.duration,
+    vitalsNotes:
+      params.overrideDoctorSummary?.vitalsNotes ||
+      `Patient: ${profile?.name || 'Resident'}, Age: ${structuredAnswersGiven.age}, Sex: ${structuredAnswersGiven.sex}${structuredAnswersGiven.pregnancy ? ', Pregnant (High Risk)' : ''}`,
+    redFlagCheck:
+      combinedRedFlags.length > 0
+        ? `CRITICAL: ${combinedRedFlags.join(', ')}`
+        : params.overrideDoctorSummary?.redFlagCheck || 'None identified in triage screening',
+    recommendedAction:
+      params.overrideDoctorSummary?.recommendedAction ||
+      (triageLevel === 'EMERGENCY'
+        ? 'IMMEDIATE EMERGENCY REFERRAL / OXYGEN & EMS 108'
+        : triageLevel === 'CONSULT_SOON'
+        ? 'Doctor teleconsultation indicated for clinical exam & e-prescription'
+        : 'Low acuity - supportive guidance provided, observe for warning signs')
+  };
+
+  const auditId = `AUD-${Date.now().toString().slice(-4)}`;
+  const auditEntry = {
+    id: auditId,
+    timestamp: new Date().toISOString().replace('T', ' ').slice(0, 16),
+    patientPhone: phoneNumber,
+    profileName: profile?.name || 'Resident',
+    initialComplaint: complaint,
+    aiTriageLevel: triageLevel,
+    doctorFinalDisposition: (triageLevel === 'EMERGENCY' ? 'EMERGENCY' : 'CONSULT_SOON') as TriageLevel,
+    isConcordant: true,
+    redFlagsDetected: combinedRedFlags,
+    reviewedByClinician: combinedRedFlags.length > 0 || isAmbiguous,
+    clinicalNotes: defaultReason
+  };
+  store.auditLogs.unshift(auditEntry);
+  store.saveItem('audit', auditEntry);
+
+  return {
+    triageLevel,
+    confidenceScore: params.overrideConfidence ?? (isAmbiguous ? 0.70 : 0.96),
+    isAmbiguous,
+    matchedRedFlags: combinedRedFlags,
+    emergencyAction: redFlagCheck.action,
+    primaryComplaint: complaint,
+    structuredDetails: structuredAnswersGiven,
+    approvedInterimAdvice,
+    warningSignsToWatch:
+      params.overrideWarnings && params.overrideWarnings.length > 0
+        ? params.overrideWarnings
+        : WARNING_SIGNS[lang],
+    doctorCaseSummary,
+    disclaimer: getDisclaimerNotice(lang)
+  };
+}
+
+function buildRuleBasedChatTurn(params: {
+  history: GeminiChatTurnMessage[];
+  userMessage: string;
+  profile: any;
+  lang: Language;
+  phoneNumber: string;
+}) {
+  const { history, userMessage, profile, lang, phoneNumber } = params;
+  const userMessages = [...history.filter((m) => m.sender === 'user').map((m) => m.text), userMessage];
+  const step = userMessages.length - 1; // 0 = complaint, 1 = duration, 2 = severity, 3 = chronic, 4 = pregnancy
+
+  if (step === 0) {
+    return {
+      isComplete: false,
+      reply:
+        lang === 'hi'
+          ? 'यह समस्या आपको कितने समय से है?'
+          : lang === 'gu'
+          ? 'આ તકલીફ કેટલા સમયથી છે?'
+          : 'How long have you been experiencing these symptoms?',
+      quickReplies:
+        lang === 'hi'
+          ? ['आज से ही शुरू हुआ (24 घंटे से कम)', '2 से 3 दिन से', '1 हफ्ते से अधिक समय से']
+          : lang === 'gu'
+          ? ['આજથી જ શરૂ થયું (24 કલાકથી ઓછું)', '2 થી 3 દિવસથી', '1 અઠવાડિયા કરતાં વધુ']
+          : ['Started Today (< 24 hrs)', '2 to 3 days', 'More than a week']
+    };
+  }
+
+  if (step === 1) {
+    return {
+      isComplete: false,
+      reply:
+        lang === 'hi'
+          ? 'यह दर्द या परेशानी कितनी तीव्र है?'
+          : lang === 'gu'
+          ? 'તકલીફ કેટલી વધારે કે ઓછી છે?'
+          : 'How severe is the discomfort?',
+      quickReplies:
+        lang === 'hi'
+          ? ['हल्की परेशानी', 'मध्यम परेशानी', 'बहुत तेज / असहनीय']
+          : lang === 'gu'
+          ? ['હળવી તકલીફ', 'મધ્યમ તકલીફ', 'ખૂબ વધારે / અસહ્ય']
+          : ['Mild (Tolerable)', 'Moderate (Troublesome)', 'Severe (Intense)']
+    };
+  }
+
+  if (step === 2) {
+    return {
+      isComplete: false,
+      reply:
+        lang === 'hi'
+          ? 'क्या आपको पहले से कोई बीमारी (जैसे उच्च रक्तचाप, मधुमेह, दमा) है या आप कोई नियमित दवा ले रहे हैं?'
+          : lang === 'gu'
+          ? 'શું આપને અગાઉથી કોઈ બીમારી (જેમ કે બ્લડ પ્રેશર, ડાયાબિટીસ, દમ) છે અથવા કોઈ નિયમિત દવા લો છો?'
+          : 'Do you have any chronic conditions (e.g., High BP, Diabetes, Asthma) or are you taking regular medicines?',
+      quickReplies:
+        lang === 'hi'
+          ? ['कोई पुरानी बीमारी नहीं', 'उच्च रक्तचाप', 'मधुमेह (शुगर)', 'दमा / श्वास रोग', 'नियमित दवाएं चालू हैं']
+          : lang === 'gu'
+          ? ['કોઈ જૂની બીમારી નથી', 'બ્લડ પ્રેશર', 'ડાયાબિટીસ', 'દમ / શ્વાસની તકલીફ', 'નિયમિત દવા ચાલુ છે']
+          : ['No Chronic Conditions', 'High Blood Pressure', 'Diabetes', 'Asthma', 'Taking Regular Medicines']
+    };
+  }
+
+  const isFemaleChildbearing =
+    profile?.gender === 'Female' &&
+    typeof profile?.age === 'number' &&
+    profile.age >= 15 &&
+    profile.age <= 49 &&
+    !profile?.isPregnant;
+
+  if (step === 3 && isFemaleChildbearing) {
+    return {
+      isComplete: false,
+      reply:
+        lang === 'hi'
+          ? 'क्या गर्भावस्था की कोई संभावना है?'
+          : lang === 'gu'
+          ? 'શું ગર્ભાવસ્થા હોવાની કોઈ શક્યતા છે?'
+          : 'Is there any possibility of pregnancy?',
+      quickReplies:
+        lang === 'hi'
+          ? ['नहीं', 'हाँ, गर्भवती हैं']
+          : lang === 'gu'
+          ? ['ના', 'હા, સગર્ભા છે']
+          : ['No, Not Pregnant', 'Yes, Pregnant']
+    };
+  }
+
+  const complaint = userMessages[0] || userMessage;
+  const duration = userMessages[1] || '2-3 days';
+  const sevRaw = (userMessages[2] || '').toLowerCase();
+  const severity: 'Mild' | 'Moderate' | 'Severe' =
+    sevRaw.includes('mild') || sevRaw.includes('हल्की') || sevRaw.includes('હળવી')
+      ? 'Mild'
+      : sevRaw.includes('severe') || sevRaw.includes('तेज') || sevRaw.includes('વધારે') || sevRaw.includes('असहनीय')
+      ? 'Severe'
+      : 'Moderate';
+
+  const chronicAnswer = userMessages[3] || '';
+  const chronicList: string[] = [];
+  if (
+    chronicAnswer &&
+    !chronicAnswer.toLowerCase().includes('no') &&
+    !chronicAnswer.includes('नहीं') &&
+    !chronicAnswer.includes('નથી')
+  ) {
+    chronicList.push(chronicAnswer);
+  }
+
+  const pregAnswer = (userMessages[4] || '').toLowerCase();
+  const pregnancy =
+    Boolean(profile?.isPregnant) ||
+    pregAnswer.includes('yes') ||
+    pregAnswer.includes('हाँ') ||
+    pregAnswer.includes('હા') ||
+    pregAnswer.includes('pregnant');
+
+  const evaluatedProfile = {
+    ...profile,
+    isPregnant: pregnancy,
+    chronicConditions: chronicList.length > 0 ? chronicList : profile?.chronicConditions || []
+  };
+
+  const triageResult = buildFinalTriageResult({
+    complaint,
+    duration,
+    severity,
+    profile: evaluatedProfile,
+    chronicConditions: chronicList,
+    currentMedicines: profile?.currentMedications || [],
+    lang,
+    phoneNumber
+  });
+
+  const reply =
+    triageResult.triageLevel === 'EMERGENCY'
+      ? lang === 'hi'
+        ? '🚨 यह एक आपातकालीन स्थिति लग रही है। कृपया तुरंत 108 एम्बुलेंस बुलाएं या नजदीकी अस्पताल जाएं।'
+        : lang === 'gu'
+        ? '🚨 આ કટોકટી જેવી સ્થિતિ જણાય છે. તાત્કાલિક 108 એમ્બ્યુલન્સ બોલાવો અથવા દવાખાને જાઓ.'
+        : '🚨 This is flagged as an EMERGENCY. Immediate in-person medical evaluation is required.'
+      : triageResult.triageLevel === 'CONSULT_SOON'
+      ? lang === 'hi'
+        ? '📋 आपके लक्षणों की जांच डॉक्टर द्वारा वीडियो कॉल पर होनी चाहिए। आप अभी डॉक्टर की कतार में जुड़ सकते हैं।'
+        : lang === 'gu'
+        ? '📋 તમારા લક્ષણો માટે ડૉક્ટર સાથે વાત કરવી જરૂરી છે. તમે વિડિઓ કૉલ માટે કતારમાં જોડાઈ શકો છો.'
+        : '📋 Doctor Consultation Recommended. Please join the live queue to consult an online physician.'
+      : lang === 'hi'
+      ? '🌿 आपके लक्षण हल्के प्रतीत हो रहे हैं। नीचे डॉक्टर द्वारा स्वीकृत सुरक्षित घरेलू देखभाल के उपाय दिए गए हैं।'
+      : lang === 'gu'
+      ? '🌿 લક્ષણો હાલ હળવા જણાય છે. નીચે માન્ય ઘરેલું ઉપાયો આપેલા છે.'
+      : '🌿 Safe Self-Care & Interim Guidance. Follow the clinician-approved supportive measures below.';
+
+  return {
+    isComplete: true,
+    reply,
+    quickReplies: [] as string[],
+    triageResult
+  };
+}
+
+// Conversational Gemini-powered AI Symptom Triage Chat Endpoint (FR-2.1 to FR-2.8)
+export const triageChat = async (req: Request, res: Response) => {
+  const {
+    history = [],
+    userMessage,
+    profile = {},
+    language = 'hi',
+    phoneNumber = '9876543210'
+  } = req.body;
+
+  if (!userMessage || typeof userMessage !== 'string' || !userMessage.trim()) {
+    return res.status(400).json({ success: false, message: 'userMessage is required' });
+  }
+
+  const lang = (['en', 'hi', 'gu'].includes(language) ? language : 'hi') as Language;
+  const cleanMsg = userMessage.trim();
+
+  // 1. Deterministic Red Flag Check FIRST (FR-2.6 safety floor)
+  const redFlagCheck = scanRedFlags(cleanMsg);
+  if (redFlagCheck.matched) {
+    const emergencyText =
+      lang === 'hi'
+        ? `⚠️ गंभीर खतरे के संकेत मिले हैं (${redFlagCheck.flags[0]})! आगे के प्रश्न रोककर हम आपको तुरंत आपातकालीन सहायता पृष्ठ पर ले जा रहे हैं।`
+        : lang === 'gu'
+        ? `⚠️ ગંભીર કટોકટીના સંકેતો મળ્યા છે (${redFlagCheck.flags[0]})! આગળના પ્રશ્નો રોકી અમે આપને તાત્કાલિક ઇમરજન્સી હેલ્પલાઇન સાથે જોડી રહ્યા છીએ.`
+        : `⚠️ CRITICAL RED FLAG DETECTED (${redFlagCheck.flags[0]})! Bypassing further questions and redirecting immediately to Emergency 108 protocol.`;
+
+    const triageResult = buildFinalTriageResult({
+      complaint: cleanMsg,
+      duration: 'Acute',
+      severity: 'Severe',
+      profile,
+      chronicConditions: profile?.chronicConditions || [],
+      currentMedicines: profile?.currentMedications || [],
+      lang,
+      phoneNumber,
+      overrideTriageLevel: 'EMERGENCY',
+      overrideRedFlags: redFlagCheck.flags
+    });
+
+    return res.json({
+      success: true,
+      poweredBy: 'safety-guardrail',
+      reply: emergencyText,
+      quickReplies: [],
+      isComplete: true,
+      triageResult
+    });
+  }
+
+  // 2. Call Google Gemini API if configured
+  if (isGeminiConfigured()) {
+    try {
+      const geminiOut = await runGeminiTriageChat({
+        history: Array.isArray(history) ? history : [],
+        userMessage: cleanMsg,
+        profile,
+        language: lang
+      });
+
+      if (!geminiOut.isComplete) {
+        return res.json({
+          success: true,
+          poweredBy: 'gemini',
+          reply: geminiOut.reply,
+          quickReplies: geminiOut.quickReplies || [],
+          isComplete: false
+        });
+      }
+
+      const evaluatedProfile = {
+        ...profile,
+        isPregnant: geminiOut.pregnancy ?? Boolean(profile?.isPregnant),
+        chronicConditions:
+          geminiOut.chronicConditions && geminiOut.chronicConditions.length > 0
+            ? geminiOut.chronicConditions
+            : profile?.chronicConditions || [],
+        currentMedications:
+          geminiOut.currentMedicines && geminiOut.currentMedicines.length > 0
+            ? geminiOut.currentMedicines
+            : profile?.currentMedications || []
+      };
+
+      const complaintText =
+        geminiOut.primaryComplaint ||
+        history.find((m: GeminiChatTurnMessage) => m.sender === 'user')?.text ||
+        cleanMsg;
+
+      const triageResult = buildFinalTriageResult({
+        complaint: complaintText,
+        duration: geminiOut.duration || '2-3 days',
+        severity: geminiOut.severity || 'Moderate',
+        profile: evaluatedProfile,
+        chronicConditions: evaluatedProfile.chronicConditions,
+        currentMedicines: evaluatedProfile.currentMedications,
+        lang,
+        phoneNumber,
+        overrideTriageLevel: geminiOut.triageLevel,
+        overrideConfidence: geminiOut.confidenceScore,
+        overrideIsAmbiguous: geminiOut.isAmbiguous,
+        overrideRedFlags: geminiOut.matchedRedFlags,
+        overrideAdvice: geminiOut.approvedInterimAdvice,
+        overrideWarnings: geminiOut.warningSignsToWatch,
+        overrideDoctorSummary: geminiOut.doctorCaseSummary
+      });
+
+      return res.json({
+        success: true,
+        poweredBy: 'gemini',
+        reply: geminiOut.reply,
+        quickReplies: [],
+        isComplete: true,
+        triageResult
+      });
+    } catch (err) {
+      console.warn('[Gemini Triage] Falling back to rule-based intake:', (err as Error).message);
+    }
+  }
+
+  // 3. Deterministic Rule-Based Fallback (when GEMINI_API_KEY is unset or Gemini unavailable)
+  const fallback = buildRuleBasedChatTurn({
+    history: Array.isArray(history) ? history : [],
+    userMessage: cleanMsg,
+    profile,
+    lang,
+    phoneNumber
+  });
+
+  return res.json({
+    success: true,
+    poweredBy: 'rule-engine',
+    ...fallback
   });
 };

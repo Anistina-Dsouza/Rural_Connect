@@ -2,6 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { Prescription, Language } from '../types';
 import { translations } from '../data/translations';
 import { generatePrescriptionPdf } from '../utils/pdfGenerator';
+import {
+  getDoctorDisplayName,
+  getLocalizedMedicineFrequency,
+  getLocalizedMedicineInstruction,
+  getLocalizedMedicineTiming,
+} from '../utils/prescriptionFormat';
 import QRCode from 'qrcode';
 import { 
   FileDown, 
@@ -28,6 +34,7 @@ export const PrescriptionViewer: React.FC<PrescriptionViewerProps> = ({
   onVerifyPrescription
 }) => {
   const t = translations[currentLanguage];
+  const localizedContent = prescription.localizedContent?.[currentLanguage];
   const [qrCodeDataUrl, setQrCodeDataUrl] = useState<string>('');
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const [showShareToast, setShowShareToast] = useState(false);
@@ -49,7 +56,7 @@ export const PrescriptionViewer: React.FC<PrescriptionViewerProps> = ({
   const handleDownloadPdf = async () => {
     setIsGeneratingPdf(true);
     try {
-      await generatePrescriptionPdf(prescription);
+      await generatePrescriptionPdf(prescription, currentLanguage);
     } catch (err) {
       console.error('Failed to generate PDF:', err);
     } finally {
@@ -65,6 +72,20 @@ export const PrescriptionViewer: React.FC<PrescriptionViewerProps> = ({
     setTimeout(() => setShowShareToast(false), 3000);
   };
 
+  const diagnosis = localizedContent?.diagnosis || prescription.diagnosis;
+  const symptoms = localizedContent?.symptoms?.length
+    ? localizedContent.symptoms
+    : prescription.symptoms;
+  const advice = localizedContent?.generalAdvice || prescription.generalAdvice;
+
+  const getMedicineInstruction = (medicine: Prescription['medicines'][number]) => {
+    const translated = localizedContent?.medicineInstructions?.[medicine.id]
+      || getLocalizedMedicineInstruction(medicine, currentLanguage);
+    return translated && translated !== medicine.instructionEn
+      ? translated
+      : medicine.instructionEn;
+  };
+
   return (
     <div className="max-w-4xl mx-auto p-4 sm:p-6 space-y-6">
       {/* Offline Storage & Verification Header Badge (PRD FR-5.5) */}
@@ -74,7 +95,7 @@ export const PrescriptionViewer: React.FC<PrescriptionViewerProps> = ({
             <CheckCircle2 className="w-5 h-5" />
           </div>
           <div>
-            <h4 className="font-bold text-sm">Official Telemedicine e-Prescription Issued</h4>
+            <h4 className="font-bold text-sm">{t.officialRxIssued}</h4>
             <p className="text-slate-600 mt-0.5">{t.offlineAvailable}</p>
           </div>
         </div>
@@ -86,7 +107,7 @@ export const PrescriptionViewer: React.FC<PrescriptionViewerProps> = ({
             className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl flex items-center gap-2 shadow-xs transition"
           >
             <FileDown className="w-4 h-4" />
-            <span>{isGeneratingPdf ? 'Generating PDF...' : t.downloadPdf}</span>
+            <span>{isGeneratingPdf ? t.generatingPdf : t.downloadPdf}</span>
           </button>
 
           <button
@@ -101,7 +122,7 @@ export const PrescriptionViewer: React.FC<PrescriptionViewerProps> = ({
 
       {showShareToast && (
         <div className="p-3 bg-slate-900 text-white text-xs rounded-xl text-center shadow-lg animate-bounce">
-          Prescription link copied for WhatsApp sharing!
+          {t.whatsappCopiedToast}
         </div>
       )}
 
@@ -115,15 +136,15 @@ export const PrescriptionViewer: React.FC<PrescriptionViewerProps> = ({
               <h2 className="text-xl font-black text-slate-900">{t.appTitle} Telemedicine Network</h2>
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
-              Authorized Digital e-Prescription • Under India Telemedicine Guidelines 2020
+              {t.prescriptionSubtitle}
             </p>
           </div>
 
           <div className="text-right">
             <span className="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full border border-emerald-200">
-              Rx ID: {prescription.id}
+              {t.rxIdLabel} {prescription.id}
             </span>
-            <p className="text-[11px] text-slate-500 mt-1">Date: {prescription.doctorSignatureDate}</p>
+            <p className="text-[11px] text-slate-500 mt-1">{t.dateLabel} {prescription.doctorSignatureDate}</p>
           </div>
         </div>
 
@@ -131,30 +152,36 @@ export const PrescriptionViewer: React.FC<PrescriptionViewerProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 border border-slate-200 rounded-2xl p-4 mb-6 text-xs">
           <div>
             <span className="text-[10px] font-bold uppercase text-slate-400 block mb-1">
-              Authorized Practitioner:
+              {t.authorizedPractitioner}
             </span>
-            <h4 className="font-bold text-slate-900 text-sm">Dr. {prescription.doctorName}</h4>
-            <p className="text-slate-600">NMC Reg: <span className="font-mono font-semibold">{prescription.doctorRegNo}</span></p>
+            <h4 className="font-bold text-slate-900 text-sm">{getDoctorDisplayName(prescription.doctorName)}</h4>
+            <p className="text-slate-600">{t.nmcRegLabel} <span className="font-mono font-semibold">{prescription.doctorRegNo}</span></p>
             <p className="text-slate-500">{prescription.doctorCouncil}</p>
           </div>
 
           <div>
             <span className="text-[10px] font-bold uppercase text-slate-400 block mb-1">
-              Patient Details:
+              {t.patientDetailsHeading}
             </span>
             <h4 className="font-bold text-slate-900 text-sm">{prescription.patientName}</h4>
-            <p className="text-slate-600">Age / Gender: {prescription.patientAge} Yrs / {prescription.patientGender}</p>
-            <p className="text-slate-500">Phone: {prescription.patientPhone}</p>
+            <p className="text-slate-600">{t.ageGenderLabel} {prescription.patientAge} {t.yearsUnit} / {prescription.patientGender}</p>
+            <p className="text-slate-500">{t.phoneLabel} {prescription.patientPhone}</p>
           </div>
         </div>
 
         {/* Clinical Diagnosis */}
         <div className="bg-emerald-50/60 border border-emerald-200 rounded-xl p-3.5 mb-6 text-xs">
           <span className="font-bold text-emerald-800 uppercase text-[10px] block mb-0.5">
-            Clinical Diagnosis & Findings:
+            {t.clinicalDiagnosisFindings}
           </span>
-          <p className="font-bold text-slate-900 text-sm">{prescription.diagnosis}</p>
-          <p className="text-slate-600 text-[11px] mt-0.5">Symptoms: {prescription.symptoms.join(', ')}</p>
+          <p className="font-bold text-slate-900 text-sm">{diagnosis}</p>
+          {currentLanguage !== 'en' && !localizedContent?.diagnosis && (
+            <p className="text-amber-800 text-[10px] mt-1">{t.translationUnavailable}</p>
+          )}
+          <p className="text-slate-600 text-[11px] mt-0.5">{t.symptomsLabel} {symptoms.join(', ')}</p>
+          {currentLanguage !== 'en' && !localizedContent?.symptoms?.length && (
+            <p className="text-amber-800 text-[10px] mt-1">{t.translationUnavailable}</p>
+          )}
         </div>
 
         {/* Medication Schedule Table with Bilingual Instructions (PRD FR-5.4) */}
@@ -163,15 +190,15 @@ export const PrescriptionViewer: React.FC<PrescriptionViewerProps> = ({
             {t.scheduleHeading}
           </h3>
 
-          <div className="border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
-            <table className="w-full text-left text-xs">
+          <div className="hidden sm:block border border-slate-200 rounded-2xl overflow-x-auto shadow-xs">
+            <table className="w-full min-w-[700px] text-left text-xs">
               <thead className="bg-slate-100 text-slate-700 font-bold text-[11px]">
                 <tr>
                   <th className="p-3">#</th>
-                  <th className="p-3">Medicine & Strength</th>
-                  <th className="p-3">Frequency & Timing</th>
-                  <th className="p-3">Duration</th>
-                  <th className="p-3">Regional Instructions</th>
+                  <th className="p-3">{t.medTableColMedicine}</th>
+                  <th className="p-3">{t.medTableColFrequency}</th>
+                  <th className="p-3">{t.medTableColDuration}</th>
+                  <th className="p-3">{t.medTableColInstructions}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -183,17 +210,14 @@ export const PrescriptionViewer: React.FC<PrescriptionViewerProps> = ({
                       <div className="text-[11px] text-slate-500">{med.dosage}</div>
                     </td>
                     <td className="p-3 text-slate-700">
-                      <div className="font-semibold">{med.frequency}</div>
-                      <div className="text-[10px] text-emerald-700 font-medium">{med.timing}</div>
+                      <div className="font-semibold">{getLocalizedMedicineFrequency(med.frequency, currentLanguage)}</div>
+                      <div className="text-[10px] text-emerald-700 font-medium">{getLocalizedMedicineTiming(med.timing, currentLanguage)}</div>
                     </td>
-                    <td className="p-3 font-semibold text-slate-700">{med.durationDays} Days</td>
+                    <td className="p-3 font-semibold text-slate-700">{med.durationDays} {t.daysUnit}</td>
                     <td className="p-3 text-[11px] text-slate-700">
-                      <div>{med.instructionEn}</div>
-                      {currentLanguage === 'hi' && (
-                        <div className="text-emerald-800 font-medium mt-0.5">{med.instructionHi}</div>
-                      )}
-                      {currentLanguage === 'gu' && (
-                        <div className="text-emerald-800 font-medium mt-0.5">{med.instructionGu}</div>
+                      <div>{getMedicineInstruction(med)}</div>
+                      {currentLanguage !== 'en' && getMedicineInstruction(med) === med.instructionEn && (
+                        <div className="text-amber-800 text-[10px] mt-1">{t.translationUnavailable}</div>
                       )}
                     </td>
                   </tr>
@@ -201,17 +225,44 @@ export const PrescriptionViewer: React.FC<PrescriptionViewerProps> = ({
               </tbody>
             </table>
           </div>
+          <div className="sm:hidden space-y-3">
+            {prescription.medicines.map((med, idx) => (
+              <article key={med.id} className="rounded-xl border border-slate-200 bg-white p-3 space-y-2">
+                <div className="flex items-start gap-2">
+                  <span className="w-6 h-6 shrink-0 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold">{idx + 1}</span>
+                  <div className="min-w-0">
+                    <h4 className="font-bold text-slate-900 break-words">{med.name}</h4>
+                    <p className="text-xs text-slate-600">{med.dosage}</p>
+                  </div>
+                </div>
+                <dl className="grid grid-cols-2 gap-2 text-xs">
+                  <div><dt className="text-slate-500">{t.medTableColFrequency}</dt><dd className="font-semibold break-words">{getLocalizedMedicineFrequency(med.frequency, currentLanguage)}<br />{getLocalizedMedicineTiming(med.timing, currentLanguage)}</dd></div>
+                  <div><dt className="text-slate-500">{t.medTableColDuration}</dt><dd className="font-semibold">{med.durationDays} {t.daysUnit}</dd></div>
+                </dl>
+                <div className="border-t border-slate-100 pt-2 text-xs break-words">
+                  <span className="font-semibold text-slate-600">{t.medTableColInstructions}: </span>
+                  {getMedicineInstruction(med)}
+                  {currentLanguage !== 'en' && getMedicineInstruction(med) === med.instructionEn && (
+                    <p className="text-amber-800 text-[10px] mt-1">{t.translationUnavailable}</p>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
         </div>
 
         {/* Advice & Follow up */}
         <div className="bg-amber-50/60 border border-amber-200 rounded-xl p-3.5 mb-6 text-xs text-amber-950">
           <span className="font-bold uppercase text-[10px] text-amber-800 block mb-0.5">
-            General Lifestyle & Precautionary Advice:
+            {t.generalAdviceHeading}
           </span>
-          <p className="leading-relaxed">{prescription.generalAdvice}</p>
+          <p className="leading-relaxed whitespace-pre-wrap break-words">{advice}</p>
+          {currentLanguage !== 'en' && !localizedContent?.generalAdvice && (
+            <p className="text-amber-800 text-[10px] mt-1">{t.translationUnavailable}</p>
+          )}
           {prescription.followUpDays && (
             <p className="mt-2 font-bold text-amber-900">
-              Follow-up recommendation: Consult again after {prescription.followUpDays} days if not completely relieved.
+            {t.followUpPrefix} {prescription.followUpDays} {t.followUpSuffix}
             </p>
           )}
         </div>
@@ -229,14 +280,14 @@ export const PrescriptionViewer: React.FC<PrescriptionViewerProps> = ({
             )}
             <div>
               <span className="text-[10px] font-bold uppercase text-slate-400 block">
-                Pharmacist Verification QR:
+                {t.pharmacistQrHeading}
               </span>
-              <p className="text-xs font-bold text-slate-800 mt-0.5">Scan to verify dispensing authenticity</p>
+              <p className="text-xs font-bold text-slate-800 mt-0.5">{t.scanToVerifyText}</p>
               <button
                 onClick={() => onVerifyPrescription(prescription.id)}
                 className="text-xs text-emerald-700 font-bold hover:underline flex items-center gap-1 mt-1"
               >
-                <span>Open Verification Check</span>
+                <span>{t.openVerificationCheck}</span>
                 <ExternalLink className="w-3 h-3" />
               </button>
             </div>
@@ -245,13 +296,13 @@ export const PrescriptionViewer: React.FC<PrescriptionViewerProps> = ({
           {/* Digital Signature Box */}
           <div className="border border-slate-200 bg-slate-50 p-3 rounded-xl text-right min-w-[200px]">
             <span className="text-[10px] font-bold text-emerald-700 block uppercase">
-              Digitally Signed by
+              {t.digitallySignedBy}
             </span>
             <div className="font-serif italic text-base font-bold text-slate-900 my-0.5">
-              Dr. {prescription.doctorName}
+              {getDoctorDisplayName(prescription.doctorName)}
             </div>
-            <p className="text-[10px] text-slate-500 font-mono">Reg: {prescription.doctorRegNo}</p>
-            <p className="text-[10px] text-slate-400">Timestamp: {prescription.createdAt.slice(0, 10)}</p>
+            <p className="text-[10px] text-slate-500 font-mono">{t.regLabel} {prescription.doctorRegNo}</p>
+            <p className="text-[10px] text-slate-400">{t.timestampLabel} {prescription.createdAt.slice(0, 10)}</p>
           </div>
         </div>
       </div>

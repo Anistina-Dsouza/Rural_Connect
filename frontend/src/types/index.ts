@@ -118,6 +118,13 @@ export interface PrescriptionMedicine {
   instructionGu: string;
 }
 
+export interface LocalizedPrescriptionContent {
+  diagnosis?: string;
+  symptoms?: string[];
+  generalAdvice?: string;
+  medicineInstructions?: Record<string, string>;
+}
+
 export interface Prescription {
   id: string; // e.g. RC-2026-98124
   consultationId: string;
@@ -130,6 +137,7 @@ export interface Prescription {
   doctorCouncil: string;
   doctorSignatureDate: string;
   diagnosis: string;
+  localizedContent?: Partial<Record<Language, LocalizedPrescriptionContent>>;
   symptoms: string[];
   medicines: PrescriptionMedicine[];
   generalAdvice: string;
